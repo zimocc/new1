@@ -9,6 +9,7 @@
 ### 1.2 常用命令
 - **安装依赖**: `npm install`
 - **启动开发预览**: `npm run dev`
+- **运行回归测试**: `npm test`
 - **构建生产产物**: `npm run build`
 - **本地预览构建包**: `npm run preview`
 

@@ -54,12 +54,24 @@
                '--size': p.size + 'px'
              }"></div>
 
-        <div class="lesson-badge clickable-badge" @click="openModal">📂 第 {{ currentLessonData.lesson || currentLessonData.unit }} 课</div>
-        <button class="auto-sound-badge"
-                :class="{'auto-sound-badge-active': autoPlayEnabled}"
-                @click="toggleAutoPlay">
-          {{ autoPlayEnabled ? '🔊 关闭发音' : '🔊 自动发音' }}
-        </button>
+        <div class="lesson-controls">
+          <div class="lesson-badge clickable-badge" @click="openModal">
+            <span aria-hidden="true">📂</span> 第 {{ currentLessonData.lesson || currentLessonData.unit }} 课
+          </div>
+          <button type="button" class="accent-badge" :class="{'accent-british': isBritish}"
+                  :aria-label="accentLabel" :title="accentLabel" @click="toggleAccent">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 7h18l-4-4M21 17H3l4 4" />
+            </svg>
+            {{ isBritish ? '英式' : '美式' }}
+          </button>
+          <button class="auto-sound-badge"
+                  :class="{'auto-sound-badge-active': autoPlayEnabled}"
+                  @click="toggleAutoPlay">
+            <span aria-hidden="true">🔊</span> {{ autoPlayEnabled ? '关闭发音' : '自动发音' }}
+          </button>
+        </div>
         <div class="lesson-name-wrapper">
           <h2 class="lesson-name">{{ currentLessonData.name || '闯关进行中...' }}</h2>
           <!-- Toast 通知弹窗（定位到章节标题位置） -->
@@ -76,7 +88,7 @@
           <Transition :name="enableWordSlide ? `word-slide-${slideDirection}` : ''" mode="out-in">
             <div class="word-info-animated" :key="`${currentLessonIdx}-${currentWordIdx}`">
               <h1 class="word-text" :style="getWordStyle(currentWordData.word)">{{ currentWordData.word }}</h1>
-              <p class="word-phonetics">{{ currentWordData.phoneticSymbol }}</p>
+              <p class="word-phonetics">{{ getPhonetic(currentWordData) }}</p>
               <div class="word-pos-tag" :style="getPosTagStyle(currentWordData.partSpeech)">
                 {{ getPos(currentWordData.partSpeech) }}
               </div>
@@ -123,7 +135,7 @@
              @click="selectWord(idx)">
           <div class="word-list-left">
             <p class="list-word">{{ item.word }}</p>
-            <p class="list-phonetics">{{ item.phoneticSymbol }}</p>
+            <p class="list-phonetics">{{ getPhonetic(item) }}</p>
           </div>
           <div class="play-icon" @click.stop="playSpeech(item.word)">🎵</div>
         </div>
@@ -218,6 +230,13 @@
 
           <div class="help-item">
             <div class="demo-btn-wrap">
+              <span class="accent-badge demo-static-badge">⇄ 美式</span>
+            </div>
+            <p class="help-desc">点击卡片顶部中间的按钮，在<strong>美式和英式</strong>之间切换。音标、朗读和听写都会跟着变。</p>
+          </div>
+
+          <div class="help-item">
+            <div class="demo-btn-wrap">
               <span class="auto-sound-badge demo-static-badge">🔊 自动发音</span>
             </div>
             <p class="help-desc">
@@ -253,6 +272,8 @@ import { data as p3B } from './data/3B.js'
 import { data as p4A } from './data/4A.js'
 import { data as ns1A } from './data/1Ans.js'
 import { data as ns1B } from './data/1Bns.js'
+import { getBritishPhonetic } from './data/britishPhonetics.js'
+import { createSpeechPlayer } from './speech.js'
 
 const textbooks = [
   { id: '1Ans', name: '一年级上册(新启航)', type: 'primary', data: ns1A },
@@ -276,6 +297,10 @@ const showTextbookModal = ref(false)
 const showHelpModal = ref(false)
 const isDictating = ref(false)
 const autoPlayEnabled = ref(false)
+const accent = ref('us')
+const isBritish = computed(() => accent.value === 'uk')
+const accentLabel = computed(() => isBritish.value ? '当前为英式发音，切换到美式' : '当前为美式发音，切换到英式')
+const getPhonetic = item => isBritish.value ? getBritishPhonetic(item) : item.phoneticSymbol
 let dictationTimer = null
 let isReadyForAutoPlay = false
 
@@ -332,6 +357,7 @@ const progressLoaded = ref(false) // 首屏先恢复进度，再渲染单词区�
 
 onUnmounted(() => {
   if (toastTimer) clearTimeout(toastTimer)
+  stopDictation()
 })
 
 const loadProgress = () => {
@@ -371,6 +397,7 @@ onMounted(async () => {
 
   const savedAutoPlay = localStorage.getItem('auto_play_enabled')
   const savedHelpShown = localStorage.getItem('help_shown')
+  accent.value = localStorage.getItem('pronunciation_accent') === 'uk' ? 'uk' : 'us'
 
   loadProgress()
   progressLoaded.value = true
@@ -550,97 +577,20 @@ const getWordStyle = Object.freeze((word) => {
 
 // 播放状态控制器
 const isPlaying = ref(false)
-let currentSpeechResolve = null
-let currentSpeechText = ''
-let currentEngine = 'youdao' // youdao -> google_dy -> baidu -> google(牛津静态兜底)
+const speechPlayer = createSpeechPlayer(playing => { isPlaying.value = playing })
+const playSpeech = (text, forceOverride = false) => speechPlayer.play(text, accent.value, forceOverride)
 
-// 【核心修复】全局维护同一个 Audio 实例。防止手机浏览器由于严格审查自动播放策略而静音定时器内部实例
-const globalAudio = new Audio()
+const toggleAccent = () => {
+  accent.value = isBritish.value ? 'us' : 'uk'
+  localStorage.setItem('pronunciation_accent', accent.value)
 
-const playNextFallback = () => {
-  if (!currentSpeechText) return;
-  const textToPlay = currentSpeechText;
-  const encoded = encodeURIComponent(textToPlay);
-  
-  if (currentEngine === 'youdao') {
-    console.warn('有道发音不可用，正在自动回退到 Google 动态引擎...');
-    currentEngine = 'google_dy';
-    globalAudio.src = `/api/google_dy?text=${encoded}`;
-    globalAudio.play().catch(handlePlayError);
-  } else if (currentEngine === 'google_dy') {
-    console.warn('Google 动态发音不可用，正在自动回退到百度引擎...');
-    currentEngine = 'baidu';
-    globalAudio.src = `/api/tts?lan=en&text=${encoded}&spd=3`;
-    globalAudio.play().catch(handlePlayError);
-  } else if (currentEngine === 'baidu') {
-    // 当有道、Google 动态和百度都不可用时，如果是纯单词（非短语且不含单引号），才切换到 Google 进行最后兜底
-    const isPureWord = !textToPlay.trim().includes(' ') && !textToPlay.includes("'");
-    if (isPureWord) {
-      console.warn('百度发音不可用，且为纯单词，将在最后尝试回退到 Google 无文件静态引擎...');
-      currentEngine = 'google';
-      globalAudio.src = `/api/google?text=${encoded}`;
-      globalAudio.play().catch(handlePlayError);
-    } else {
-      console.warn('所有发音通道均不可用。');
-      currentSpeechText = '';
-      isPlaying.value = false;
-      if (currentSpeechResolve) { currentSpeechResolve(); currentSpeechResolve = null; }
-    }
-  } else {
-    // google 也失败了
-    console.warn('所有发音通道均不可用。');
-    currentSpeechText = '';
-    isPlaying.value = false;
-    if (currentSpeechResolve) { currentSpeechResolve(); currentSpeechResolve = null; }
+  if (isDictating.value) {
+    startDictation()
+    return
   }
-}
-
-const handlePlayError = (e) => {
-  // e.name === 'NotAllowedError' 意味着用户未进行有效交互，直接终止不进行任何 fallback。
-  if (e && e.name === 'NotAllowedError') {
-     console.warn('发音接口未就绪或被浏览器拦截（需要用户先交互）:', e)
-     currentSpeechText = '';
-     isPlaying.value = false
-     if (currentSpeechResolve) { currentSpeechResolve(); currentSpeechResolve = null; }
-     return;
-  }
-  // 否则进入降级处理
-  playNextFallback();
-}
-
-globalAudio.addEventListener('ended', () => { 
-  isPlaying.value = false 
-  if (currentSpeechResolve) { currentSpeechResolve(); currentSpeechResolve = null; }
-})
-globalAudio.addEventListener('error', (e) => { 
-  // error 事件表示媒体加载或解码失败，同样触发 fallback
-  handlePlayError(e);
-})
-
-// 播放发音引擎，返回 Promise
-const playSpeech = (text, forceOverride = false) => {
-  return new Promise((resolve) => {
-    if (!text) return resolve()
-    if (isPlaying.value && !forceOverride) return resolve() // 手动点且正在播放时直接拒绝
-    
-    // 如果是听写模式强制覆盖播音，丢弃上一首的回调
-    if (currentSpeechResolve) {
-      currentSpeechResolve()
-      currentSpeechResolve = null
-    }
-
-    isPlaying.value = true
-    currentSpeechResolve = resolve
-    currentSpeechText = text
-    
-    const encoded = encodeURIComponent(text)
-    
-    // 所有文本发音均优先走 Youdao（已验证其对带有 ' 及短语空格的支持较好）
-    currentEngine = 'youdao'
-    globalAudio.src = `/api/youdao?audio=${encoded}&type=2`
-    
-    globalAudio.play().catch(handlePlayError)
-  })
+  // 词表试听的单词可能与主卡不同，切换口音时优先重读正在播放的词。
+  const text = speechPlayer.currentText || (autoPlayEnabled.value && currentWordData.value?.word)
+  if (text) playSpeech(text, true)
 }
 
 const toggleMeaning = () => {
@@ -733,55 +683,44 @@ const tapNext = (e) => {
   nextWord()
 }
 
-const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms))
 let dictationInstance = 0
 
-// 全新优化的循环听写控制器
-const toggleDictation = async () => {
-  if (isDictating.value) {
-    // 强制关闭所有状态
-    isDictating.value = false
-    dictationInstance++
-    globalAudio.pause()
-    isPlaying.value = false
-    if (currentSpeechResolve) { currentSpeechResolve(); currentSpeechResolve = null; }
-  } else {
-    autoPlayEnabled.value = false
-    isDictating.value = true
-    const cycleId = ++dictationInstance
-    
-    // 维持当前批次的听写循环
-    while (isDictating.value && dictationInstance === cycleId) {
-      const currentWordText = currentWordData.value?.word
-      if (!currentWordText) {
-        isDictating.value = false
-        break
-      }
-      
-      // ① 每个单词连念 3 遍
-      for (let i = 0; i < 3; i++) {
-        if (!isDictating.value || dictationInstance !== cycleId) break
-        
-        await playSpeech(currentWordText, true) // 强制播放，等待播放完毕
-        
-        if (!isDictating.value || dictationInstance !== cycleId) break
-        
-        // ② 念完后间隔 2 秒（最后一次直接跑出去等 5 秒）
-        if (i < 2) {
-          await sleep(2000)
-        }
-      }
-      
-      if (!isDictating.value || dictationInstance !== cycleId) break
-      
-      // ③ 大间隔 5 秒
-      await sleep(5000)
-      
-      if (!isDictating.value || dictationInstance !== cycleId) break
-      
-      executeNext()
+const stopDictation = () => {
+  isDictating.value = false
+  dictationInstance++
+  clearTimeout(dictationTimer)
+  speechPlayer.stop()
+}
+
+const startDictation = () => {
+  autoPlayEnabled.value = false
+  isDictating.value = true
+  clearTimeout(dictationTimer)
+  const cycleId = ++dictationInstance
+
+  const readWord = async (repeat = 1) => {
+    const text = currentWordData.value?.word
+    if (!text) return stopDictation()
+
+    await playSpeech(text, true)
+    // 停止听写或切换口音时，旧播放结束后不能再安排下一遍。
+    if (cycleId !== dictationInstance) return
+
+    if (repeat < 3) {
+      dictationTimer = setTimeout(() => readWord(repeat + 1), 2000)
+    } else {
+      dictationTimer = setTimeout(() => {
+        executeNext()
+        readWord()
+      }, 5000)
     }
   }
+  readWord()
+}
+
+const toggleDictation = () => {
+  if (isDictating.value) stopDictation()
+  else startDictation()
 }
 
 const selectLesson = (idx) => {
@@ -983,17 +922,39 @@ html, body {
   text-align: center;
   position: relative;
 }
-.lesson-badge {
+.lesson-controls {
   position: absolute;
-  top: -15px; left: -10px;
-  background-color: #ffeaa7; color: #d35400; font-weight: 900;
-  padding: 5px 25px; transform: rotate(-5deg);
-  border: 4px solid #3d405b; box-shadow: 3px 3px 0 #3d405b;
-  border-radius: 8px; z-index: 12; font-size: 18px;
+  top: -15px; left: -10px; right: -10px;
+  z-index: 12;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(72px, 22vw, 116px) minmax(0, 1fr);
+  gap: clamp(10px, 4vw, 18px);
+  pointer-events: none;
+}
+.lesson-controls > * { pointer-events: auto; }
+@media (max-width: 359px) {
+  .lesson-controls span[aria-hidden] { display: none; }
+}
+.lesson-badge, .accent-badge, .auto-sound-badge {
+  font: 900 clamp(14px, 4.15vw, 18px)/1.3 'Microsoft YaHei', sans-serif;
+  white-space: nowrap;
+  border: 4px solid #3d405b;
+  border-radius: 8px;
+  padding: 5px 2px;
+  min-height: 44px;
+  width: 100%;
+  max-width: 154px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  text-align: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: all 0.1s ease;
+}
+.lesson-badge {
+  background-color: #ffeaa7; color: #d35400;
+  transform: rotate(-5deg);
+  box-shadow: 3px 3px 0 #3d405b;
 }
 .clickable-badge {
   cursor: pointer;
@@ -1003,28 +964,24 @@ html, body {
   transform: rotate(-5deg) translateY(3px);
   box-shadow: 1px 1px 0 #3d405b;
 }
+.accent-badge {
+  background-color: #96F7E4;
+  color: #3d405b;
+  box-shadow: 0 4px 0 #3d405b;
+}
+.accent-badge svg { width: 1.15em; height: 1.15em; }
+.accent-british { background-color: #FFD6A7; }
+.accent-badge:active {
+  transform: translateY(4px);
+  box-shadow: none;
+}
 .auto-sound-badge {
-  position: absolute;
-  top: -15px;
-  right: -10px;
+  justify-self: end;
   background-color: #74b9ff;
   color: #fff;
-  font-weight: 900;
-  font-size: 18px;
-  font-family: inherit;
   text-shadow: 1px 1px 0px #0984e3;
-  padding: 5px 20px;
   transform: rotate(5deg);
-  border: 4px solid #3d405b;
   box-shadow: -3px 3px 0 #3d405b;
-  border-radius: 8px;
-  z-index: 12;
-  cursor: pointer;
-  transition: all 0.1s ease;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
 }
 .auto-sound-badge:active {
   transform: rotate(5deg) translateY(3px);
@@ -1196,6 +1153,7 @@ html, body {
   background-color: #ffeaa7; border-color: #3d405b; box-shadow: 0 4px 0 #3d405b;
 }
 .list-word { font-weight: 900; font-size: 22px; color: #2d3436; margin: 0 0 5px; }
+.word-list-left { min-width: 0; overflow-wrap: anywhere; }
 .list-phonetics { color: #636e72; font-size: 15px; font-weight: bold; margin: 0; }
 .play-icon { font-size: 32px; filter: drop-shadow(2px 2px 0px rgba(0,0,0,0.2)); transition: 0.1s;}
 .play-icon:active { transform: scale(0.8); }
@@ -1363,7 +1321,8 @@ html, body {
   top: 0 !important;
   right: 0 !important;
   left: 0 !important;
-  display: inline-block;
+  width: auto;
+  padding-inline: 15px;
   pointer-events: none;
 }
 .demo-static-btn {

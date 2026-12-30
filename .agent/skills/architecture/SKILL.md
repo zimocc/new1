@@ -25,12 +25,14 @@ new1/
 │
 ├── src/
 │   ├── main.js                  # Vue 应用挂载入口
-│   ├── App.vue                  # ★ 核心单文件组件（~1100 行，含模板+样式）
+│   ├── App.vue                  # 主卡、词表、口音偏好和听写控制
+│   ├── speech.js                # 共用播放器和按口音选择的降级顺序
 │   ├── router/
 │   │   └── index.js             # Vue Router（当前无实际路由，SPA 单页）
 │   ├── stores/
 │   │   └── counter.js           # Pinia Store 模板（未实际使用）
 │   └── data/
+│       ├── britishPhonetics.js   # 六套教材共用的英式音标词库
 │       ├── nce1.js              # 新概念英语一册词汇数据
 │       ├── 1Ans.js              # 一年级上册(新启航)
 │       ├── 1Bns.js              # 一年级下册(新启航)
@@ -45,6 +47,8 @@ new1/
 │           ├── convertExcel.js  # Excel → JS 转换器（Lesson 模式）
 │           └── convertExcelUnit.js  # Excel → JS 转换器（Unit 模式）
 │
+├── shared/
+│   └── tts.js                   # 开发与生产共用的 TTS 上游配置和请求改写
 ├── functions/
 │   └── api/                     # Cloudflare Pages Functions
 │       ├── tts.js               # 百度翻译 TTS 代理
@@ -65,7 +69,7 @@ new1/
 
 ### 3.1 单文件组件集中式架构
 
-整个应用的业务逻辑、模板和样式全部集中在 `src/App.vue` 中（约 1137 行），没有拆分子组件。
+`src/App.vue` 集中管理页面状态、模板和样式。主卡和词表共用 `getPhonetic(item)`，美式读取教材的 `phoneticSymbol`，英式调用 `src/data/britishPhonetics.js` 的 `getBritishPhonetic(item)`，按教材原词形查找，必要时用词性或原音标区分读音。
 
 **原因**:
 - 应用功能单一，页面结构简单
@@ -87,16 +91,16 @@ new1/
 
 | 环境 | 代理实现 |
 |------|----------|
-| 本地开发 | `vite.config.js` 中的 `server.proxy` 规则 |
-| 线上生产 | `functions/api/*.js` — Cloudflare Pages Functions |
+| 本地开发 | `vite.config.js` 根据 `ttsServices` 生成完整路径匹配的 `server.proxy` 规则 |
+| 线上生产 | `functions/api/*.js` 调用 `createTtsHandler` 生成 Cloudflare Pages Functions 处理函数 |
 
-两套实现需保持 URL 路径 `/api/tts`, `/api/youdao`, `/api/google`, `/api/google_dy` 一致。
+两个环境共用 `shared/tts.js` 中的上游地址、请求头和参数改写规则，提供 `/api/tts`、`/api/youdao`、`/api/google` 和 `/api/google_dy`。
 
 ---
 
 ## 四、关键设计决策
 
-1. **全局唯一 Audio 实例**: 使用 `new Audio()` 创建单例 `globalAudio`，避免移动端浏览器自动播放策略导致定时器内部创建的 Audio 被静音。
+1. **共用播放器**：`src/App.vue` 调用 `src/speech.js` 的 `createSpeechPlayer` 创建播放器。手动朗读、词表试听、自动发音和听写复用同一个 `Audio` 实例，切换口音时可中断并替换当前播放。
 2. **相对路径 base**: `vite.config.js` 中 `base: './'`，兼容 Cloudflare Pages 子目录部署和 Live Server 本地预览。
-3. **LocalStorage 持久化**: 以 `${textbookId}_progress_lesson` / `${textbookId}_progress_word` 为 key，支持多教材独立进度。
+3. **LocalStorage 持久化**：每套教材的进度分别保存在 `${textbookId}_progress_lesson` 和 `${textbookId}_progress_word`。所有教材共用 `pronunciation_accent`（默认美式 `us`，英式 `uk`）和 `auto_play_enabled`（自动发音开关）。
 4. **LAN 访问**: `server.host: '0.0.0.0'`，允许手机等局域网设备通过 IP 直接访问开发服务器测试。
