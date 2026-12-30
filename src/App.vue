@@ -105,21 +105,23 @@
             <template v-else>🔊 点我听发音</template>
           </button>
 
-          <!-- 常显按钮固定在释义框右上角，不参与切词动画 -->
-          <button type="button" class="auto-answer-switch" role="switch"
-                  aria-label="常显中文答案" title="自动显示答案"
-                  :aria-checked="autoShowAnswerEnabled" @click="toggleAutoAnswer">
-            <span class="auto-answer-badge">常显</span>
-          </button>
-
-          <!-- 神秘翻译盒子（仅释义显示时参与滑动动画） -->
-          <Transition :name="slideMeaning ? `word-slide-${slideDirection}` : ''" mode="out-in">
-            <div class="meaning-box"
-                 :key="`meaning-${currentLessonIdx}-${currentWordIdx}`"
-                 @click="toggleMeaning"
-                 :class="{'revealed': isMeaningVisible, 'meaning-box-locked': autoShowAnswerEnabled}">
-              <span v-if="!isMeaningVisible" class="mystery-text">👆 点击这里，揭开中文秘密！</span>
-              <span v-else class="meaning-text">{{ currentWordData.cn }}</span>
+          <!-- 开启自动显示时，按钮和释义框作为整体滑动 -->
+          <Transition :name="`word-slide-${slideDirection}`" :css="autoShowAnswerEnabled && enableWordSlide" mode="out-in">
+            <div class="meaning-panel" :key="meaningSlideKey">
+              <button type="button" class="auto-answer-switch" role="switch"
+                      aria-label="自动显示中文答案"
+                      :title="autoShowAnswerEnabled ? '关闭自动显示中文答案' : '开启自动显示中文答案'"
+                      :aria-checked="autoShowAnswerEnabled" @click="toggleAutoAnswer">
+                <span class="auto-answer-badge">
+                  <span aria-hidden="true">{{ autoShowAnswerEnabled ? '🙈' : '👀' }}</span>
+                  {{ autoShowAnswerEnabled ? '隐藏' : '显示' }}
+                </span>
+              </button>
+              <div class="meaning-box" @click="toggleMeaning"
+                   :class="{'revealed': isMeaningVisible, 'meaning-box-locked': autoShowAnswerEnabled}">
+                <span v-if="!isMeaningVisible" class="mystery-text">👆 点击这里，揭开中文秘密！</span>
+                <span v-else class="meaning-text">{{ currentWordData.cn }}</span>
+              </div>
             </div>
           </Transition>
         </div>
@@ -250,14 +252,14 @@
             <div class="demo-btn-wrap">
               <span class="auto-sound-badge demo-static-badge">🔊 自动发音</span>
             </div>
-            <p class="help-desc">开启后，每次切换单词都会自动朗读。想只听发音、自己猜词义？把「常显」关掉就好。</p>
+            <p class="help-desc">开启后，每次切换单词都会自动朗读。想只听发音、自己猜词义？可以单独关闭答案的自动显示。</p>
           </div>
 
           <div class="help-item">
             <div class="demo-btn-wrap">
-              <span class="auto-answer-badge">常显</span>
+              <span class="auto-answer-badge"><span aria-hidden="true">👀</span> 显示</span>
             </div>
-            <p class="help-desc">点一下中文框右上角的「常显」，按钮变成深蓝色后，每个单词都会<strong>自动显示答案</strong>。再点一下就能关闭，之后可以点虚线框查看或收起答案。听写时也能随时开关。</p>
+            <p class="help-desc">点中文框右上角的「👀 显示」，每个单词都会<strong>自动显示答案</strong>。点「🙈 隐藏」就能关闭，听写时也能随时切换。只想看当前词的答案？点一下虚线框，再点一下或切词就会收起。</p>
           </div>
 
           <div class="help-item">
@@ -367,8 +369,8 @@ const createFirework = (event) => {
 
 // 单词切换滑动方向
 const slideDirection = ref('next')
-const slideMeaning = ref(false) // 切换前释义是否可见（用于决定翻译盒子是否参与滑动）
-const enableWordSlide = ref(false) // 仅用户主动切词时启用，避免恢复进度时误播动画
+const meaningSlideKey = ref(0)
+const enableWordSlide = ref(false) // 切词时启用，恢复进度或跳转课时时禁用
 const progressLoaded = ref(false) // 首屏先恢复进度，再渲染单词区，避免闪出默认首词
 
 onUnmounted(() => {
@@ -445,6 +447,8 @@ watch([currentLessonIdx, currentWordIdx], () => {
   localStorage.setItem(`${tbId}_progress_lesson`, currentLessonIdx.value)
   localStorage.setItem(`${tbId}_progress_word`, currentWordIdx.value)
   showMeaning.value = false // 手动揭开的答案只对当前词有效
+  // 只在开启自动显示且实际切词时更换节点，点击开关本身保留焦点。
+  if (enableWordSlide.value && autoShowAnswerEnabled.value) meaningSlideKey.value++
 })
 
 watch(autoPlayEnabled, (enabled) => {
@@ -644,7 +648,8 @@ const getLessonLabel = (lessonIdx) => {
 }
 
 const executeNext = () => {
-  slideMeaning.value = isMeaningVisible.value
+  enableWordSlide.value = true
+  slideDirection.value = 'next'
   if (currentWordIdx.value < validWordList.value.length - 1) {
     currentWordIdx.value++
   } else if (currentLessonIdx.value < currentData.value.length - 1) {
@@ -657,7 +662,8 @@ const executeNext = () => {
 }
 
 const executePrev = () => {
-  slideMeaning.value = isMeaningVisible.value
+  enableWordSlide.value = true
+  slideDirection.value = 'prev'
   if (currentWordIdx.value > 0) {
     currentWordIdx.value--
   } else if (currentLessonIdx.value > 0) {
@@ -675,8 +681,6 @@ const nextWord = () => {
     showToast('🎉 已经是最后一个单词啦！')
     return
   }
-  enableWordSlide.value = true
-  slideDirection.value = 'next'
   executeNext()
 }
 const prevWord = () => {
@@ -685,15 +689,12 @@ const prevWord = () => {
     showToast('📖 已经是第一个单词啦！')
     return
   }
-  enableWordSlide.value = true
-  slideDirection.value = 'prev'
   executePrev()
 }
 const selectWord = (idx) => {
   if (isDictating.value) toggleDictation()
   enableWordSlide.value = true
   slideDirection.value = idx > currentWordIdx.value ? 'next' : 'prev'
-  slideMeaning.value = isMeaningVisible.value
   currentWordIdx.value = idx
 }
 
@@ -1060,6 +1061,14 @@ html, body {
   word-break: break-word;
 }
 .mt-15 { margin-top: 25px; width: 80%; font-size: 18px!important; position: relative; z-index: 10; }
+
+.meaning-panel {
+  width: 100%;
+  display: flex; flex-direction: column;
+  z-index: 10;
+  pointer-events: none; /* 按钮旁的留白仍可触发两侧切词热区 */
+}
+.auto-answer-switch, .meaning-box { pointer-events: auto; }
 
 /* 小徽章搭在答案框右上沿，透明点击区保留 44px 高度。 */
 .auto-answer-switch {
