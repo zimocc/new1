@@ -3,7 +3,7 @@
     
     <!-- 作者信息 -->
     <div class="author-info">
-      <span class="author-text">✍️ by 瑾恒/瑾言's Dad</span>
+      <span class="author-text">✍️ by zimo</span>
     </div>
 
     <!-- 头部可爱统计板块 -->
@@ -252,7 +252,7 @@
             <div class="demo-btn-wrap">
               <span class="auto-sound-badge demo-static-badge">🔊 自动发音</span>
             </div>
-            <p class="help-desc">开启后，每次切换单词都会自动朗读。想只听发音、自己猜词义？可以单独关闭答案的自动显示。</p>
+            <p class="help-desc">开启后，每次切换单词都会自动朗读。</p>
           </div>
 
           <div class="help-item">
