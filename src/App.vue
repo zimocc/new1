@@ -250,6 +250,7 @@ import { ref, computed, watch, onMounted, nextTick, onUnmounted } from 'vue'
 import { data as nce1 } from './data/nce1.js'
 import { data as p3A } from './data/3A.js'
 import { data as p3B } from './data/3B.js'
+import { data as p4A } from './data/4A.js'
 import { data as ns1A } from './data/1Ans.js'
 import { data as ns1B } from './data/1Bns.js'
 
@@ -258,6 +259,7 @@ const textbooks = [
   { id: '1Bns', name: '一年级下册(新启航)', type: 'primary', data: ns1B },
   { id: '3A', name: '三年级上册(人教PEP)', type: 'primary', data: p3A },
   { id: '3B', name: '三年级下册(人教PEP)', type: 'primary', data: p3B },
+  { id: '4A', name: '四年级上册(人教PEP)', type: 'primary', data: p4A },
   { id: 'nce1', name: '新概念一册', type: 'nce', data: nce1 }
 ]
 
@@ -541,12 +543,9 @@ const getPosTagStyle = (p) => {
 
 // 动态计算单词的适应性字体大小
 const getWordStyle = Object.freeze((word) => {
-  if (!word) return { fontSize: '55px' }
-  const len = word.length
-  if (len <= 8) return { fontSize: '55px' }
-  if (len <= 15) return { fontSize: '40px' }
-  if (len <= 20) return { fontSize: '30px' }
-  return { fontSize: '24px' }
+  const len = word?.length || 1
+  const size = len <= 8 ? 55 : len <= 15 ? 40 : len <= 20 ? 30 : 24
+  return { '--word-size': `${size}px`, '--word-length': len }
 })
 
 // 播放状态控制器
@@ -1038,26 +1037,28 @@ html, body {
 .lesson-name {
   margin-top: 22px; font-size: 24px; color: #2d3436;
   text-decoration: underline; text-decoration-color: #a29bfe; text-decoration-thickness: 6px;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; padding: 0 10px;
+  text-wrap: balance; overflow-wrap: anywhere; padding: 0 10px;
 }
 
 .word-display {
+  container-type: inline-size;
   margin-top: 25px;
   position: relative;
   display: flex; flex-direction: column; align-items: center;
 }
 .word-text {
+  /* 保留原有字号上限，按卡片可用宽度和平均字符宽度缩放长词 */
+  font-size: var(--word-size);
+  font-size: min(var(--word-size), max(18px, 165cqi / var(--word-length)));
   font-weight: 900; color: #3d405b;
   margin: 0; text-shadow: 3px 3px 0px #fdcb6e;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  max-width: 100%; padding: 0 10px;
-  /* 增加固定高度和居中，绝不存在高度抖动 */
-  height: 75px; display: flex; align-items: center; justify-content: center;
+  overflow-wrap: anywhere; max-width: 100%;
+  min-height: 75px; display: flex; align-items: center; justify-content: center;
 }
 .word-phonetics {
   font-size: 22px; color: #636e72; font-weight: bold; margin: 5px 0 15px;
-  /* 锁定音标外壳尺寸，防字母下沉抖动 */
-  line-height: 26px; height: 26px; white-space: nowrap;
+  font-size: min(22px, 9cqi);
+  line-height: 26px; max-width: 100%; overflow-wrap: anywhere;
 }
 .word-pos-tag {
   background-color: #A2F4FD; color: #00b894;
@@ -1143,6 +1144,7 @@ html, body {
 
 /* 单词信息动画容器 */
 .word-info-animated {
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
