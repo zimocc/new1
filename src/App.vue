@@ -73,7 +73,7 @@
           </button>
         </div>
         <div class="lesson-name-wrapper">
-          <h2 class="lesson-name">
+          <h2 class="lesson-name" :style="{ '--title-length': currentLessonData.name?.length || 1 }">
             <template v-for="(part, index) in lessonNameParts" :key="index">
               <template v-if="index">/<wbr></template>{{ part }}
             </template>
@@ -1019,10 +1019,12 @@ html, body {
   text-shadow: 1px 1px 0px #0652a3;
 }
 .lesson-name {
-  margin-top: 22px; font-size: 24px; line-height: 1.6; color: #2d3436;
+  margin: 0; font-size: 24px; line-height: 1.6; color: #2d3436;
+  /* 按标题可用宽度和英文平均字宽估算字号，过长时保留可读字号并换行。 */
+  font-size: clamp(19px, 180cqi / var(--title-length), 24px);
   text-decoration: underline; text-decoration-color: #a29bfe; text-decoration-thickness: 6px;
   text-decoration-skip-ink: none; text-underline-offset: 0.3em;
-  text-wrap: balance; overflow-wrap: anywhere; padding: 0 10px;
+  text-wrap: balance; overflow-wrap: anywhere;
 }
 
 .word-display {
@@ -1400,6 +1402,9 @@ html, body {
 
 /* === 章节标题包裹层（供 Toast 定位） === */
 .lesson-name-wrapper {
+  container-type: inline-size;
+  margin: 22px -12px 0; /* 借用卡片两侧的内边距，距内框各留 8px */
+  pointer-events: none;
   position: relative;
   z-index: 20;
 }
