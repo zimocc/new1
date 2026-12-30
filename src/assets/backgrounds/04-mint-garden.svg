@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="390" height="844" viewBox="0 0 390 844">
+  <defs>
+    <linearGradient id="sky" x1=".3" y1="0" x2=".58" y2="1">
+      <stop stop-color="#D5F5E8"/><stop offset=".35" stop-color="#E3F9F0"/>
+      <stop offset=".7" stop-color="#EEFBEA"/><stop offset="1" stop-color="#D7F3D8"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#FFFFF0"/><stop offset="1" stop-color="#FAFFF2" stop-opacity="0"/>
+    </radialGradient>
+    <g id="leaf">
+      <path fill="currentColor" d="M0 0C-8-6-9-17 1-24C5-18 10-6 0 0"/>
+      <path fill="#FFFFFF" opacity=".25" d="M0-1Q-5-11 1-24C6-16 9-6 0-1"/>
+      <path d="M0 0Q-2-9 0-15" fill="none" stroke="#FAFFF2" stroke-opacity=".73" stroke-width="1.15"/>
+    </g>
+    <g id="bud">
+      <path fill="currentColor" d="M0 0C-12-6-9-18-3-16C0-15-2-10 3-15C9-20 13-5 0 0"/>
+      <path d="M0 0L1-8" stroke="#F8FFEB" stroke-width="1.5"/>
+    </g>
+    <path id="petal" d="M0 .5C-3-2-6-11-.4-11.5C4-12 4-5 0 .5" fill="currentColor"/>
+    <g id="daisy" color="#FFFEF6">
+      <use xlink:href="#petal"/><use xlink:href="#petal" transform="rotate(44) scale(.95 .93)"/>
+      <use xlink:href="#petal" transform="rotate(89)"/><use xlink:href="#petal" transform="rotate(134) scale(1.06 1.05)"/>
+      <use xlink:href="#petal" transform="rotate(179) scale(1.07 .98)"/><use xlink:href="#petal" transform="rotate(224)"/>
+      <use xlink:href="#petal" transform="rotate(270) scale(.96 .9)"/><use xlink:href="#petal" transform="rotate(313)"/>
+      <circle r="4.4" fill="#F6BD58"/><circle r="3.6" cx="-.5" cy="-.6" fill="#FFDA71"/>
+      <path d="M-2-.4q.4-1.6 2-1.6" stroke="#FFF4B2" stroke-width="1.4" fill="none"/>
+    </g>
+    <g id="floret" color="#FFB9A5">
+      <use xlink:href="#petal"/><use xlink:href="#petal" transform="rotate(72)"/>
+      <use xlink:href="#petal" transform="rotate(144)"/><use xlink:href="#petal" transform="rotate(216)"/>
+      <use xlink:href="#petal" transform="rotate(288)"/>
+      <circle r="4" fill="#FFF2A8"/>
+    </g>
+    <path id="glow" fill="#FFFFF9" d="M0-7Q.6-.9 6 0Q1 1 0 7Q-1 1-6 0Q-1-1 0-7"/>
+    <g id="wing">
+      <path fill="#FFE598" d="M0 0C-24-1-16-17-9-11C-4-18 0-5 0 0"/>
+      <path fill="#FFC488" d="M0 0C1-15 14-19 13-9C21-3 8 2 0 0"/>
+      <path d="M0 0Q0-6 2-9" stroke="#F3AA70" fill="none" stroke-width="1.6"/>
+    </g>
+    <g id="grass" fill="currentColor">
+      <path d="M0 0Q-14-11-8-14Q-4-15 0 0Q-3-23 2-21Q7-20 0 0Q6-16 10-10Q12-7 0 0"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H390V844H0Z"/>
+  <ellipse fill="url(#light)" cx="176" cy="331" rx="302" ry="429"/>
+  <g stroke-linecap="round">
+    <path fill="#B7EBD6" d="M-5 94Q22 84 14 57Q51 68 55 32C79 52 97 23 93 15C123 28 154 23 160-9H-5Z"/>
+    <path fill="#C4EFD7" d="M401 198Q371 191 379 144C347 144 341 122 348 99Q303 103 312 61Q281 70 278 39Q244 49 236-8H401Z"/>
+    <path fill="none" stroke="#83D2B4" stroke-width="2" d="M-10 18C51 31 45-10 117 11S175 57 196 104M48-7C51 40 3 45 8 110S-8 149 9 187M279-8C279 62 371 32 377 118S402 203 380 267"/>
+    <use xlink:href="#leaf" color="#79CAAA" transform="translate(13 19) rotate(-35) scale(1.2)"/>
+    <use xlink:href="#leaf" color="#90DDB4" transform="translate(39 14) rotate(62)"/>
+    <use xlink:href="#leaf" color="#A8DD94" transform="translate(61 7) rotate(139)"/>
+    <use xlink:href="#leaf" color="#6CCCC0" transform="translate(82 6) rotate(60) scale(1.16)"/>
+    <use xlink:href="#bud" color="#81CDA6" transform="translate(104 8) rotate(142) scale(.95)"/>
+    <use xlink:href="#leaf" color="#7AD7B3" transform="translate(134 17) rotate(42) scale(.87)"/>
+    <use xlink:href="#daisy" transform="translate(121 12) rotate(9)"/>
+    <use xlink:href="#leaf" color="#84D1BA" transform="translate(155 28) rotate(-119) scale(.94)"/>
+    <use xlink:href="#leaf" color="#9FDC9E" transform="translate(175 49) rotate(72)"/>
+    <use xlink:href="#leaf" color="#90D8AE" transform="translate(185 71) rotate(-126) scale(.78)"/>
+    <use xlink:href="#daisy" transform="translate(195 100) scale(.91) rotate(-9)"/>
+    <use xlink:href="#leaf" color="#6BCFA7" transform="translate(14 62) rotate(27) scale(1.3)"/>
+    <use xlink:href="#leaf" color="#91CE99" transform="translate(9 79) rotate(-50) scale(.92)"/>
+    <use xlink:href="#leaf" color="#75D0B6" transform="translate(7 105) rotate(47) scale(.89)"/>
+    <use xlink:href="#floret" transform="translate(8 94) rotate(-16) scale(.69)"/>
+    <use xlink:href="#leaf" color="#A8DD98" transform="translate(5 133) rotate(152) scale(.93)"/>
+    <use xlink:href="#leaf" color="#78CAAD" transform="translate(3 161) rotate(-117)"/>
+    <use xlink:href="#daisy" transform="translate(9 188) rotate(17)"/>
+    <use xlink:href="#bud" color="#93DCAF" transform="translate(287 22) rotate(-66) scale(1.45)"/>
+    <use xlink:href="#leaf" color="#7BCFA9" transform="translate(303 37) rotate(20) scale(1.4)"/>
+    <use xlink:href="#leaf" color="#80D9BB" transform="translate(324 48) rotate(-124)"/>
+    <use xlink:href="#leaf" color="#9AD892" transform="translate(353 65) rotate(26) scale(1.24)"/>
+    <use xlink:href="#daisy" transform="translate(339 53) rotate(16) scale(1.3)"/>
+    <use xlink:href="#bud" color="#86D5B5" transform="translate(365 76) rotate(-109)"/>
+    <use xlink:href="#leaf" color="#6FCBA6" transform="translate(375 99) rotate(30) scale(1.11)"/>
+    <use xlink:href="#leaf" color="#92D798" transform="translate(378 132) rotate(-52)"/>
+    <use xlink:href="#leaf" color="#93D8B7" transform="translate(379 143) rotate(41)"/>
+    <use xlink:href="#daisy" transform="translate(381 161) rotate(29) scale(.94)"/>
+    <use xlink:href="#leaf" color="#72CDAC" transform="translate(386 193) rotate(-42) scale(.9)"/>
+    <use xlink:href="#leaf" color="#9BD898" transform="translate(388 221) rotate(-136) scale(.8)"/>
+    <use xlink:href="#bud" color="#7ED1B4" transform="translate(380 267) rotate(-159) scale(.88)"/>
+
+    <g fill="#FFFEFA">
+      <circle cx="195" cy="13" r="3.5"/><circle cx="66" cy="101" r="3.5"/><circle cx="310" cy="183" r="3"/>
+      <circle cx="381" cy="317" r="3"/><circle cx="57" cy="356" r="3.3"/><circle cx="212" cy="435" r="2.8"/>
+      <circle cx="10" cy="462" r="4.2"/><circle cx="141" cy="575" r="5"/><circle cx="376" cy="533" r="3"/>
+    </g>
+    <use xlink:href="#glow" transform="translate(258 98)"/>
+    <use xlink:href="#glow" transform="translate(44 191) scale(.87)"/>
+    <use xlink:href="#glow" transform="translate(10 263) scale(1.1)"/>
+    <use xlink:href="#glow" transform="translate(293 367)"/>
+    <use xlink:href="#glow" transform="translate(380 426)"/>
+    <use xlink:href="#glow" transform="translate(29 568)"/>
+    <use xlink:href="#wing" transform="translate(204 17) rotate(-26) scale(.64)"/>
+    <use xlink:href="#wing" transform="translate(117 192) rotate(-15) scale(.71)"/>
+    <use xlink:href="#wing" transform="translate(380 380) rotate(33) scale(.64)"/>
+    <use xlink:href="#leaf" color="#A5E4BF" transform="translate(300 107) rotate(-64) scale(.73)"/>
+    <use xlink:href="#leaf" color="#B7E8AF" transform="translate(216 186) rotate(69) scale(.64)"/>
+    <use xlink:href="#leaf" color="#AFE4C5" transform="translate(4 332) rotate(24) scale(.75)"/>
+    <use xlink:href="#leaf" color="#BCE9BF" transform="translate(113 494) rotate(-39) scale(.84)"/>
+    <use xlink:href="#leaf" color="#A6E0BD" transform="translate(389 504) rotate(-45) scale(.68)"/>
+
+    <path fill="#D2F1D4" d="M-5 547C120 568 119 705 395 658V850H-5Z"/>
+    <path fill="#BDECD9" d="M-5 740C156 775 221 565 395 583V850H-5Z"/>
+    <path fill="#AFE6C2" d="M-5 695C130 664 220 758 395 802V850H-5Z"/>
+    <path fill="#91DAB9" d="M-5 820C136 791 306 678 395 727V850H-5Z"/>
+    <path fill="none" stroke="#81CCA0" stroke-width="2" d="M-4 649C25 579-16 551 10 513M396 702C344 639 401 604 378 553"/>
+    <use xlink:href="#leaf" color="#95D8A1" transform="translate(3 537) rotate(48) scale(.92)"/>
+    <use xlink:href="#leaf" color="#78CFAC" transform="translate(3 561) rotate(-41)"/>
+    <use xlink:href="#leaf" color="#77C8A4" transform="translate(8 592) rotate(25) scale(1.2)"/>
+    <use xlink:href="#bud" color="#8CD397" transform="translate(6 617) rotate(-48)"/>
+    <use xlink:href="#daisy" transform="translate(9 514) rotate(-9) scale(.86)"/>
+    <use xlink:href="#floret" transform="translate(16 591) rotate(13) scale(.65)"/>
+    <use xlink:href="#bud" color="#9EDA95" transform="translate(382 581) rotate(-45)"/>
+    <use xlink:href="#leaf" color="#6ECBAA" transform="translate(379 607) rotate(38) scale(1.2)"/>
+    <use xlink:href="#leaf" color="#7BCC9E" transform="translate(375 637) rotate(-38) scale(1.43)"/>
+    <use xlink:href="#leaf" color="#8AD2A2" transform="translate(378 669) rotate(51) scale(1.28)"/>
+    <use xlink:href="#floret" transform="translate(379 553) rotate(14) scale(.8)"/>
+    <use xlink:href="#daisy" transform="translate(379 629) rotate(21) scale(1.06)"/>
+    <use xlink:href="#grass" color="#94DDBF" transform="translate(23 670) rotate(-15)"/>
+    <use xlink:href="#grass" color="#A0DFC5" transform="translate(285 673) scale(.7)"/>
+    <use xlink:href="#grass" color="#A5E4BF" transform="translate(89 660) scale(.67)"/>
+    <use xlink:href="#grass" color="#73C9A0" transform="translate(382 759) rotate(12) scale(.9)"/>
+    <use xlink:href="#grass" color="#83D1A4" transform="translate(8 727) rotate(12) scale(1.22)"/>
+    <use xlink:href="#daisy" transform="translate(10 699) rotate(8) scale(.82)"/>
+    <use xlink:href="#wing" transform="translate(378 706) rotate(10) scale(.69)"/>
+    <use xlink:href="#floret" transform="translate(263 741) rotate(17) scale(.76)"/>
+    <use xlink:href="#glow" transform="translate(178 657)"/>
+    <path fill="#76CFA9" d="M-5 777Q55 766 164 814Q226 841 315 800Q363 783 395 786V850H-5Z"/>
+    <path fill="#AFE6AA" d="M-5 838Q105 840 136 819Q205 771 325 831Q363 844 395 836V850H-5Z"/>
+    <use xlink:href="#leaf" color="#5FBEA0" transform="translate(9 796) rotate(-18) scale(1.37)"/>
+    <use xlink:href="#leaf" color="#A6DE92" transform="translate(9 796) rotate(36) scale(1.2)"/>
+    <use xlink:href="#daisy" transform="translate(15 800) rotate(15) scale(1.18)"/>
+    <use xlink:href="#grass" color="#AAE4B1" transform="translate(69 829) rotate(-23)"/>
+    <use xlink:href="#floret" transform="translate(93 819) rotate(-30) scale(.73)"/>
+    <use xlink:href="#grass" color="#92D395" transform="translate(153 838) rotate(-8) scale(.9)"/>
+    <use xlink:href="#daisy" transform="translate(202 817) rotate(4) scale(.78)"/>
+    <use xlink:href="#daisy" transform="translate(220 827) rotate(-8) scale(.54)"/>
+    <use xlink:href="#grass" color="#81D39A" transform="translate(270 844) scale(.88)"/>
+    <use xlink:href="#grass" color="#9DE0AD" transform="translate(329 821) rotate(30)"/>
+    <use xlink:href="#leaf" color="#62BE96" transform="translate(369 814) rotate(-38) scale(1.48)"/>
+    <use xlink:href="#leaf" color="#A8E195" transform="translate(369 814) rotate(19) scale(1.65)"/>
+    <use xlink:href="#leaf" color="#90D99E" transform="translate(369 814) rotate(65) scale(1.33)"/>
+    <use xlink:href="#daisy" transform="translate(363 810) rotate(-15) scale(1.23)"/>
+    <use xlink:href="#floret" transform="translate(382 824) rotate(11) scale(.9)"/>
+    <g fill="#FCFFE9">
+      <circle cx="12" cy="403" r="2.2"/><circle cx="380" cy="678" r="3.1"/><circle cx="8" cy="754" r="2.8"/>
+      <circle cx="42" cy="825" r="2.2"/><circle cx="126" cy="815" r="2.7"/><circle cx="243" cy="814" r="2.2"/>
+      <circle cx="315" cy="828" r="3.1"/><circle cx="352" cy="833" r="1.9"/>
+    </g>
+  </g>
+</svg>

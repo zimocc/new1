@@ -26,7 +26,9 @@ new1/
 ├── src/
 │   ├── main.js                  # Vue 应用挂载入口
 │   ├── App.vue                  # 主卡、词表、口音偏好和听写控制
+│   ├── assets/backgrounds/      # 四款 SVG 背景原稿，页面使用 02 晴空纸飞机及其自适应版
 │   ├── speech.js                # 共用播放器和按口音选择的降级顺序
+│   ├── speechCache.js           # 用 IndexedDB 持久化已播放的发音音频
 │   ├── router/
 │   │   └── index.js             # Vue Router（当前无实际路由，SPA 单页）
 │   ├── stores/
@@ -102,6 +104,7 @@ new1/
 ## 四、关键设计决策
 
 1. **共用播放器**：`src/App.vue` 调用 `src/speech.js` 的 `createSpeechPlayer` 创建播放器。手动朗读、词表试听、自动发音和听写复用同一个 `Audio` 实例，切换口音时可中断并替换当前播放。
+   播放器按口音和去除首尾空白的原文查询本地缓存。命中时直接播放音频 `Blob`，未命中或音频损坏时按原顺序请求音源。完整播放后才缓存不超过 512 KiB 的音频，存储不可用时仍可在线朗读。
 2. **相对路径 base**: `vite.config.js` 中 `base: './'`，兼容 Cloudflare Pages 子目录部署和 Live Server 本地预览。
 3. **LocalStorage 持久化**：每套教材的进度分别保存在 `${textbookId}_progress_lesson` 和 `${textbookId}_progress_word`。所有教材共用 `pronunciation_accent`（默认英式 `uk`，保留已选美式 `us`）、`auto_play_enabled`（自动发音）和 `auto_show_answer_enabled`（自动显示答案，默认关闭）。两个开关独立保存。
 4. **LAN 访问**: `server.host: '0.0.0.0'`，允许手机等局域网设备通过 IP 直接访问开发服务器测试。

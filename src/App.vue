@@ -797,17 +797,31 @@ watch(anyModalOpen, (open) => {
 
 
 <style>
-/* 整个页面使用欢快的纸面质感圆点背景 */
 html, body {
   margin: 0;
   padding: 0;
-  background-color: #f0faff;
-  background-image: radial-gradient(#d1edfc 20%, transparent 20%), radial-gradient(#d1edfc 20%, transparent 20%);
-  background-position: 0 0, 25px 25px;
-  background-size: 50px 50px;
   font-family: 'Microsoft YaHei', sans-serif;
   color: #2c3e50; 
   -webkit-tap-highlight-color: transparent;
+}
+
+/* 晴空纸飞机：独立背景层随视口固定，避免移动端对 background-attachment 的限制。 */
+html { background-color: #fff6e7; }
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url('./assets/backgrounds/02-sky-paper-planes-wide.svg') center / 100% 100% no-repeat;
+}
+
+/* 接近 390 × 844 的竖屏直接使用原稿，其余视口让插画各部分贴边等比缩放。 */
+@media (max-width: 479px) and (min-aspect-ratio: 9/20) and (max-aspect-ratio: 390/844) {
+  body::before {
+    background-image: url('./assets/backgrounds/02-sky-paper-planes.svg');
+    background-size: cover;
+  }
 }
 
 * { box-sizing: border-box; }

@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sky" x1=".5" y1="0" x2=".5" y2="1">
+      <stop stop-color="#b9e4ff"/>
+      <stop offset=".36" stop-color="#d1f1ff"/>
+      <stop offset=".68" stop-color="#e6f9ff"/>
+      <stop offset=".94" stop-color="#fff5de"/>
+      <stop offset="1" stop-color="#ffeed7"/>
+    </linearGradient>
+    <radialGradient id="radiance">
+      <stop stop-color="#fffcea"/>
+      <stop offset=".29" stop-color="#fff9d0" stop-opacity=".83"/>
+      <stop offset="1" stop-color="#fffcde" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#fff6ae"/>
+      <stop offset=".83" stop-color="#ffe197"/>
+    </linearGradient>
+    <linearGradient id="dawn" x2=".06" y2="1">
+      <stop stop-color="#fffdf5"/>
+      <stop offset="1" stop-color="#fffafb" stop-opacity=".44"/>
+    </linearGradient>
+    <linearGradient id="cloud" x2=".2" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset="1" stop-color="#f2fbff" stop-opacity=".8"/>
+    </linearGradient>
+    <g id="flight" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M73 29C95 30 110 6 133 6C150 6 145 22 133 19C124 17 137 4 151 12Q162 18 180 14" fill="none" stroke="#659fd0" stroke-width="1.45" stroke-dasharray="3 4"/>
+      <g stroke="#6a9ecb" stroke-width="1.2">
+        <path d="M174 8L211 3L194 22L190 16L184 20L184 13Z" fill="#fff"/>
+        <path d="M184 13L211 3L188 15L184 20Z" fill="#acd5f6"/>
+        <path d="M184 20L188 15L191 17Z" fill="#84b3df"/>
+        <path d="M188 15L211 3L194 22Z" fill="#f4faff"/>
+      </g>
+    </g>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#sky)"/>
+  <!-- 各组按视口边缘等比定位，窄屏的飞机留在卡片上方的 25px 内。 -->
+  <style>
+    #side { display: none; }
+    @media (min-width: 1200px) {
+      #side { display: inline; }
+      #top { display: none; }
+    }
+  </style>
+  <svg id="top" viewBox="0 0 390 25" height="25">
+    <use href="#flight"/>
+  </svg>
+  <svg id="side" viewBox="0 0 390 30" width="44%" height="60">
+    <use href="#flight"/>
+  </svg>
+  <svg viewBox="0 0 390 560" preserveAspectRatio="xMinYMin meet">
+    <circle cx="37" cy="33" r="106" fill="url(#radiance)"/>
+    <circle cx="37" cy="33" r="23" fill="url(#sun)" stroke="#fff8cb" stroke-width="2"/>
+    <path d="M36 4V-2M51 7L54 1M64 17L69 14M65 33H75M9 33H4M12 19L5 14M22 7L18 1" stroke="#fff8ce" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M-5 29Q10 27 15 40C34 33 48 41 50 52Q63 51 68 59H-5Z" fill="url(#dawn)"/>
+    <path d="M0 171C13 160 37 161 47 180Q67 170 79 188Q85 186 92 192H0Z" fill="#f4fcff" opacity=".88"/>
+    <path d="M0 183C12 178 23 183 27 189Q40 187 46 196H0Z" fill="#fff"/>
+    <g fill="white">
+      <path d="M195 93Q196 101 202 102Q196 103 195 111Q194 103 188 102Q194 101 195 93Z"/>
+      <path transform="translate(0 -58)" d="M10 295Q11 303 16 303Q11 304 10 311Q9 304 4 303Q9 303 10 295Z"/>
+      <circle cx="16" cy="237" r="1.5"/>
+    </g>
+    <path d="M78 286Q80 280 88 280C89 266 111 262 116 277Q130 276 132 286Z" fill="white" opacity=".62"/>
+  </svg>
+  <svg viewBox="0 0 390 560" preserveAspectRatio="xMaxYMin meet">
+    <path d="M390 94C379 92 375 85 362 88C351 59 315 68 311 86C296 81 286 91 283 98Q270 98 265 104L390 104Z" fill="url(#cloud)"/>
+    <path d="M390 64Q377 63 371 72Q356 69 351 79H390Z" fill="#fff" opacity=".61"/>
+    <g fill="white">
+      <circle cx="284" cy="225" r="2.1"/>
+    </g>
+  </svg>
+  <svg viewBox="0 0 390 844" preserveAspectRatio="xMaxYMid meet">
+    <path d="M390 266C367 259 352 270 347 280C333 269 317 277 315 291Q301 290 296 297H390Z" fill="#fff" opacity=".52"/>
+    <path d="M390 284Q373 280 367 294C351 288 338 293 337 301Q326 299 322 306H390Z" fill="url(#cloud)"/>
+    <g fill="white">
+      <path d="M382 433Q383 439 387 440Q383 441 382 447Q381 441 377 440Q381 439 382 433Z"/>
+      <circle cx="376" cy="446" r="1.6"/>
+    </g>
+    <path transform="translate(-34 -96)" d="M233 518Q239 509 248 510C251 490 277 489 282 506Q298 503 301 516L309 518Z" fill="white" opacity=".65"/>
+  </svg>
+  <svg viewBox="0 0 390 844" preserveAspectRatio="xMinYMid meet">
+    <path d="M0 414C15 413 26 421 27 436Q46 429 52 446Q62 443 68 451H0Z" fill="url(#cloud)" opacity=".93"/>
+    <path d="M0 434Q10 437 11 446Q23 445 29 455H0Z" fill="white"/>
+    <g fill="white">
+      <path d="M107 543Q108 552 114 552Q108 553 107 562Q106 553 100 552Q106 552 107 543Z"/>
+    </g>
+  </svg>
+  <svg viewBox="0 244 390 600" preserveAspectRatio="xMinYMax meet">
+    <path d="M0 619C21 621 37 638 37 661Q60 648 82 675C100 664 119 677 121 697Q154 691 167 714H0Z" fill="url(#dawn)"/>
+    <path d="M0 666Q9 665 17 673Q42 664 49 685Q65 682 73 701H0Z" fill="white"/>
+    <path d="M0 754C31 744 60 768 59 790Q81 778 104 798C141 778 185 796 193 820Q212 808 239 815Q268 816 284 844H0Z" fill="url(#dawn)"/>
+    <path d="M0 806Q18 806 27 822Q51 803 68 828Q102 818 122 844H0Z" fill="#fff" opacity=".86"/>
+  </svg>
+  <svg viewBox="0 244 390 600" preserveAspectRatio="xMaxYMax meet">
+    <path d="M390 565C374 562 350 574 347 594C323 587 303 601 298 626Q279 622 265 637H390Z" fill="url(#dawn)"/>
+    <path d="M390 597Q371 597 368 612Q348 606 335 622Q319 618 313 635H390Z" fill="#fff" opacity=".78"/>
+    <path d="M178 844Q196 808 239 815C242 788 269 773 302 781C306 756 334 740 356 753Q365 723 390 722V844Z" fill="url(#dawn)"/>
+    <path d="M390 781Q367 780 363 799Q329 785 314 813Q285 802 270 828Q245 820 223 844H390Z" fill="#fff" opacity=".86"/>
+    <g stroke-linejoin="round" stroke-linecap="round">
+      <path d="M407 704C366 718 377 776 380 790C388 827 360 838 344 830C325 820 348 802 352 818C357 837 321 845 280 826" stroke="#a8bfdb" fill="none" stroke-width="1.65" stroke-dasharray="4 5"/>
+      <g stroke="#80a7d2" stroke-width="1.4" transform="translate(232 810)">
+        <path d="M0 0L56 10L42 17L40 30L31 22L22 28Z" fill="#fff"/>
+        <path d="M0 0L42 17L40 30L35 19Z" fill="#b6d9ff"/>
+        <path d="M40 30L35 19L31 22Z" fill="#88b7eb"/>
+        <path d="M0 0L35 19L22 28Z" fill="#f1f8ff"/>
+      </g>
+    </g>
+  </svg>
+</svg>
