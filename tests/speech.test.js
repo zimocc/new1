@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { EventEmitter } from 'node:events'
 import test from 'node:test'
-import { createSpeechPlayer } from '../src/speech.js'
+import { createSpeechPlayer, normalizeAccent } from '../src/speech.js'
 import config from '../vite.config.js'
 import { onRequest as googleDynamic } from '../functions/api/google_dy.js'
 
@@ -37,9 +37,16 @@ function setup(t) {
   return { player, audio, requests, states }
 }
 
-test('默认美音逐级降级，媒体错误和 play 拒绝只换源一次', async t => {
+test('缺失、空或无效的口音偏好默认英式，保留已保存的英美选择', () => {
+  for (const saved of [undefined, null, '', 'invalid', 'uk']) {
+    assert.equal(normalizeAccent(saved), 'uk')
+  }
+  assert.equal(normalizeAccent('us'), 'us')
+})
+
+test('已选美音逐级降级，媒体错误和 play 拒绝只换源一次', async t => {
   const { player, audio, requests, states } = setup(t)
-  const done = player.play('water')
+  const done = player.play('water', 'us')
   audio.fail()
   requests[0].reject(new Error())
   await Promise.resolve()
@@ -59,9 +66,9 @@ test('默认美音逐级降级，媒体错误和 play 拒绝只换源一次', as
   assert.deepEqual(states, [true, false])
 })
 
-test('英音不回退百度，短语和缩写不请求牛津单词音频', async t => {
+test('默认英音不回退百度，短语和缩写不请求牛津单词音频', async t => {
   const { player, audio, requests } = setup(t)
-  const done = player.play('water', 'uk')
+  const done = player.play('water')
   audio.fail()
   audio.fail()
   audio.fail()
@@ -82,7 +89,7 @@ test('英音不回退百度，短语和缩写不请求牛津单词音频', async
 
 test('手动重复点击、强制切换、暂停均正确结束等待，旧请求不能影响新音频', async t => {
   const { player, audio, requests, states } = setup(t)
-  const first = player.play('water')
+  const first = player.play('water', 'us')
   await player.play('apple')
   assert.equal(player.currentText, 'water')
   const second = player.play('water', 'uk', true)

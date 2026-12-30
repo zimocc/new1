@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { getBritishPhonetic } from '../src/data/britishPhonetics.js'
 
-for (const book of ['1Ans', '1Bns', '3A', '3B', '4A', 'nce1']) {
+for (const book of ['1Ans', '1Bns', '2Ans', '3A', '3B', '4A', 'nce1']) {
   test(`${book} 的所有词条均有英式音标`, async () => {
     const { data } = await import(`../src/data/${book}.js`)
     assert.ok(data.length)
@@ -22,6 +22,10 @@ test('区分英美读音、保留同音词，并保持教材原音标不变', ()
     ['hello', '/həˈloʊ/', '/həˈləʊ/'],
     ['water', '/ˈwɔːtər/', '/ˈwɔːtə/'],
     ['earache', '/ˈɪreɪk/', '/ˈɪəreɪk/'],
+    ['deer', '/dɪr/', '/dɪə/'],
+    ['lantern', '/ˈlæntərn/', '/ˈlæntən/'],
+    ['paper-cut', '/ˈpeɪpərˌkʌt/', '/ˈpeɪpəˌkʌt/'],
+    ['Spring Festival', '/ˌsprɪŋ ˈfestəvl/', '/ˌsprɪŋ ˈfestɪvl/'],
     ['student', '/ˈstuːdnt/', '/ˈstjuːdnt/'],
     ['tomato', '/təˈmeɪtoʊ/', '/təˈmɑːtəʊ/'],
     ['grass', '/ɡræs/', '/ɡrɑːs/'],

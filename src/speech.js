@@ -1,3 +1,7 @@
+export function normalizeAccent(accent) {
+  return accent === 'us' ? 'us' : 'uk'
+}
+
 function speechSources(text, accent) {
   const encoded = encodeURIComponent(text)
   const sources = [
@@ -29,9 +33,9 @@ export function createSpeechPlayer(onPlayingChange) {
     resolve()
   }
 
-  function play(text, accent = 'us', forceOverride = false) {
+  function play(text, accent, forceOverride = false) {
     if (!text?.trim() || (current && !forceOverride)) return Promise.resolve()
-    const sources = speechSources(text, accent)
+    const sources = speechSources(text, normalizeAccent(accent))
     stop()
 
     return new Promise((resolve) => {

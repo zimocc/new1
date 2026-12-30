@@ -243,7 +243,7 @@
 
           <div class="help-item">
             <div class="demo-btn-wrap">
-              <span class="accent-badge demo-static-badge">⇄ 美式</span>
+              <span class="accent-badge demo-static-badge" :class="{ 'accent-british': isBritish }">⇄ {{ isBritish ? '英式' : '美式' }}</span>
             </div>
             <p class="help-desc">点击卡片顶部中间的按钮，在<strong>美式和英式</strong>之间切换。音标、朗读和听写都会跟着变。</p>
           </div>
@@ -289,12 +289,14 @@ import { data as p3B } from './data/3B.js'
 import { data as p4A } from './data/4A.js'
 import { data as ns1A } from './data/1Ans.js'
 import { data as ns1B } from './data/1Bns.js'
+import { data as ns2A } from './data/2Ans.js'
 import { getBritishPhonetic } from './data/britishPhonetics.js'
-import { createSpeechPlayer } from './speech.js'
+import { createSpeechPlayer, normalizeAccent } from './speech.js'
 
 const textbooks = [
   { id: '1Ans', name: '一年级上册(新启航)', type: 'primary', data: ns1A },
   { id: '1Bns', name: '一年级下册(新启航)', type: 'primary', data: ns1B },
+  { id: '2Ans', name: '二年级上册(新启航)', type: 'primary', data: ns2A },
   { id: '3A', name: '三年级上册(人教PEP)', type: 'primary', data: p3A },
   { id: '3B', name: '三年级下册(人教PEP)', type: 'primary', data: p3B },
   { id: '4A', name: '四年级上册(人教PEP)', type: 'primary', data: p4A },
@@ -315,7 +317,7 @@ const showHelpModal = ref(false)
 const isDictating = ref(false)
 const autoPlayEnabled = ref(false)
 const autoShowAnswerEnabled = ref(false)
-const accent = ref('us')
+const accent = ref(normalizeAccent())
 const isBritish = computed(() => accent.value === 'uk')
 const accentLabel = computed(() => isBritish.value ? '当前为英式发音，切换到美式' : '当前为美式发音，切换到英式')
 const getPhonetic = item => isBritish.value ? getBritishPhonetic(item) : item.phoneticSymbol
@@ -416,7 +418,7 @@ onMounted(async () => {
   const savedAutoPlay = localStorage.getItem('auto_play_enabled')
   autoShowAnswerEnabled.value = localStorage.getItem('auto_show_answer_enabled') === 'true'
   const savedHelpShown = localStorage.getItem('help_shown')
-  accent.value = localStorage.getItem('pronunciation_accent') === 'uk' ? 'uk' : 'us'
+  accent.value = normalizeAccent(localStorage.getItem('pronunciation_accent'))
 
   loadProgress()
   progressLoaded.value = true
@@ -1260,8 +1262,12 @@ html, body {
   padding: 20px; border-bottom: 4px solid #3d405b;
   background: #81ecec;
 }
-.modal-header h3 { margin: 0; font-weight: 900; color: #3d405b; font-size: 18px; white-space: nowrap;}
+.modal-header h3 { margin: 0; font-weight: 900; color: #3d405b; font-size: 18px; }
 .close-btn { flex: none; padding: 5px 15px; font-size: 22px; margin-left: 10px; }
+@media (max-width: 374px) {
+  .modal-header { padding-inline: 10px; }
+  .modal-header h3 { font-size: min(16px, 4.8vw); }
+}
 
 .modal-list {
   padding: 20px; overflow-y: auto; background: #fff;

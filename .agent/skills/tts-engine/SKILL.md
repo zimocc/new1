@@ -31,13 +31,15 @@
 
 ### 2.2 实现细节
 - **全局实例**: `src/speech.js` 中的播放器复用同一个 `new Audio()` 实例，避免手机浏览器拦截播放。
-- **播放与停止**: `play(text, accent = 'us', forceOverride = false)` 支持美式 `us`、英式 `uk`。强制替换和 `stop()` 会停止旧音频并结束旧播放的 Promise。
+- **播放与停止**: 页面读取偏好和 `play(text, accent, forceOverride = false)` 共用 `normalizeAccent`，仅 `us` 使用美式，缺省或无效时使用英式 `uk`。强制替换和 `stop()` 会停止旧音频并结束旧播放的 Promise。
 - **错误捕获**: 同时处理 `error` 和 `play()` 的拒绝，每个音源只降级一次，并忽略旧音源的迟到事件。
 - **静音预防**: 如果捕获到 `NotAllowedError`（用户未交互），则主动终止链路并重置状态，避免静音循环消耗 API。
 
 ---
 
 ## 三、API 参数说明
+
+前端请求有道和 Google 时始终传入口音。为兼容旧客户端，代理在省略 `type` 或 `accent` 时仍返回美音。
 
 ### 3.1 百度代理 (`/api/tts`)
 - `lan`: 语言 (`en` / `zh`)

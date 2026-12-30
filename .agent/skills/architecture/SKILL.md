@@ -32,10 +32,11 @@ new1/
 │   ├── stores/
 │   │   └── counter.js           # Pinia Store 模板（未实际使用）
 │   └── data/
-│       ├── britishPhonetics.js   # 六套教材共用的英式音标词库
+│       ├── britishPhonetics.js   # 各教材共用的英式音标词库
 │       ├── nce1.js              # 新概念英语一册词汇数据
 │       ├── 1Ans.js              # 一年级上册(新启航)
 │       ├── 1Bns.js              # 一年级下册(新启航)
+│       ├── 2Ans.js              # 二年级上册(新启航)
 │       ├── 3A.js                # 三年级上册(人教PEP)
 │       ├── 3B.js                # 三年级下册(人教PEP)
 │       ├── 4A.js                # 四年级上册(人教PEP)
@@ -102,5 +103,5 @@ new1/
 
 1. **共用播放器**：`src/App.vue` 调用 `src/speech.js` 的 `createSpeechPlayer` 创建播放器。手动朗读、词表试听、自动发音和听写复用同一个 `Audio` 实例，切换口音时可中断并替换当前播放。
 2. **相对路径 base**: `vite.config.js` 中 `base: './'`，兼容 Cloudflare Pages 子目录部署和 Live Server 本地预览。
-3. **LocalStorage 持久化**：每套教材的进度分别保存在 `${textbookId}_progress_lesson` 和 `${textbookId}_progress_word`。所有教材共用 `pronunciation_accent`（默认美式 `us`，英式 `uk`）、`auto_play_enabled`（自动发音）和 `auto_show_answer_enabled`（自动显示答案，默认关闭）。两个开关独立保存。
+3. **LocalStorage 持久化**：每套教材的进度分别保存在 `${textbookId}_progress_lesson` 和 `${textbookId}_progress_word`。所有教材共用 `pronunciation_accent`（默认英式 `uk`，保留已选美式 `us`）、`auto_play_enabled`（自动发音）和 `auto_show_answer_enabled`（自动显示答案，默认关闭）。两个开关独立保存。
 4. **LAN 访问**: `server.host: '0.0.0.0'`，允许手机等局域网设备通过 IP 直接访问开发服务器测试。
