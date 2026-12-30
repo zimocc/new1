@@ -73,7 +73,11 @@
           </button>
         </div>
         <div class="lesson-name-wrapper">
-          <h2 class="lesson-name">{{ currentLessonData.name || '闯关进行中...' }}</h2>
+          <h2 class="lesson-name">
+            <template v-for="(part, index) in lessonNameParts" :key="index">
+              <template v-if="index">/<wbr></template>{{ part }}
+            </template>
+          </h2>
           <!-- Toast 通知弹窗（定位到章节标题位置） -->
           <Transition name="toast-pop">
             <div class="toast-notification" v-if="toastVisible">
@@ -101,12 +105,19 @@
             <template v-else>🔊 点我听发音</template>
           </button>
 
+          <!-- 开关固定在释义框左上角，不参与切词动画 -->
+          <button type="button" class="auto-answer-switch" role="switch"
+                  aria-label="自动显示答案" title="自动显示答案"
+                  :aria-checked="autoShowAnswerEnabled" @click="toggleAutoAnswer">
+            <span class="answer-switch-track" aria-hidden="true"></span>
+          </button>
+
           <!-- 神秘翻译盒子（仅释义显示时参与滑动动画） -->
           <Transition :name="slideMeaning ? `word-slide-${slideDirection}` : ''" mode="out-in">
             <div class="meaning-box"
                  :key="`meaning-${currentLessonIdx}-${currentWordIdx}`"
                  @click="toggleMeaning"
-                 :class="{'revealed': isMeaningVisible, 'meaning-box-locked': autoPlayEnabled}">
+                 :class="{'revealed': isMeaningVisible, 'meaning-box-locked': autoShowAnswerEnabled}">
               <span v-if="!isMeaningVisible" class="mystery-text">👆 点击这里，揭开中文秘密！</span>
               <span v-else class="meaning-text">{{ currentWordData.cn }}</span>
             </div>
@@ -239,10 +250,14 @@
             <div class="demo-btn-wrap">
               <span class="auto-sound-badge demo-static-badge">🔊 自动发音</span>
             </div>
-            <p class="help-desc">
-              1. 切换单词后将<strong>自动朗读</strong>此单词。<br>
-              2. 中文释义将<strong>直接展示</strong>，不再隐藏。
-            </p>
+            <p class="help-desc">开启后，每次切换单词都会自动朗读。想只听发音、自己猜词义？把「自动显示答案」关掉就好。</p>
+          </div>
+
+          <div class="help-item">
+            <div class="demo-btn-wrap">
+              <span class="answer-switch-track" aria-hidden="true"></span>
+            </div>
+            <p class="help-desc">点一下中文框左上角的小开关，圆点移到右边就会<strong>自动显示答案</strong>。关掉后，点一下虚线框看答案，再点一下就能收起。听写时也可以随时开关。</p>
           </div>
 
           <div class="help-item">
@@ -297,6 +312,7 @@ const showTextbookModal = ref(false)
 const showHelpModal = ref(false)
 const isDictating = ref(false)
 const autoPlayEnabled = ref(false)
+const autoShowAnswerEnabled = ref(false)
 const accent = ref('us')
 const isBritish = computed(() => accent.value === 'uk')
 const accentLabel = computed(() => isBritish.value ? '当前为英式发音，切换到美式' : '当前为美式发音，切换到英式')
@@ -396,6 +412,7 @@ onMounted(async () => {
   }
 
   const savedAutoPlay = localStorage.getItem('auto_play_enabled')
+  autoShowAnswerEnabled.value = localStorage.getItem('auto_show_answer_enabled') === 'true'
   const savedHelpShown = localStorage.getItem('help_shown')
   accent.value = localStorage.getItem('pronunciation_accent') === 'uk' ? 'uk' : 'us'
 
@@ -427,7 +444,7 @@ watch([currentLessonIdx, currentWordIdx], () => {
   const tbId = currentTextbookId.value
   localStorage.setItem(`${tbId}_progress_lesson`, currentLessonIdx.value)
   localStorage.setItem(`${tbId}_progress_word`, currentWordIdx.value)
-  showMeaning.value = false // 切换时默认隐藏意思
+  showMeaning.value = false // 手动揭开的答案只对当前词有效
 })
 
 watch(autoPlayEnabled, (enabled) => {
@@ -478,6 +495,7 @@ const totalWords = computed(() => currentData.value.reduce((acc, curr) => acc + 
 
 // 课时与单词数据
 const currentLessonData = computed(() => currentData.value[currentLessonIdx.value] || { name: '', words: [] })
+const lessonNameParts = computed(() => (currentLessonData.value.name || '闯关进行中...').split('/'))
 const validWordList = computed(() => currentLessonData.value.words)
 const currentWordData = computed(() => validWordList.value[currentWordIdx.value] || null)
 const currentLessonProgressStr = computed(() => {
@@ -593,12 +611,18 @@ const toggleAccent = () => {
   if (text) playSpeech(text, true)
 }
 
+const toggleAutoAnswer = () => {
+  autoShowAnswerEnabled.value = !autoShowAnswerEnabled.value
+  showMeaning.value = false
+  localStorage.setItem('auto_show_answer_enabled', autoShowAnswerEnabled.value)
+}
+
 const toggleMeaning = () => {
-  if (autoPlayEnabled.value) return
+  if (autoShowAnswerEnabled.value) return
   showMeaning.value = !showMeaning.value
 }
 
-const isMeaningVisible = computed(() => autoPlayEnabled.value || showMeaning.value)
+const isMeaningVisible = computed(() => autoShowAnswerEnabled.value || showMeaning.value)
 
 const toggleAutoPlay = async () => {
   if (isDictating.value) return
@@ -992,8 +1016,9 @@ html, body {
   text-shadow: 1px 1px 0px #0652a3;
 }
 .lesson-name {
-  margin-top: 22px; font-size: 24px; color: #2d3436;
+  margin-top: 22px; font-size: 24px; line-height: 1.6; color: #2d3436;
   text-decoration: underline; text-decoration-color: #a29bfe; text-decoration-thickness: 6px;
+  text-decoration-skip-ink: none; text-underline-offset: 0.3em;
   text-wrap: balance; overflow-wrap: anywhere; padding: 0 10px;
 }
 
@@ -1034,12 +1059,47 @@ html, body {
 }
 .mt-15 { margin-top: 25px; width: 80%; font-size: 18px!important; position: relative; z-index: 10; }
 
+/* 小滑钮贴在答案框左上沿，透明点击区保留 44px 高度。 */
+.auto-answer-switch {
+  position: relative;
+  z-index: 11;
+  align-self: flex-start;
+  margin: 12px 0 -24px 16px;
+  width: 48px; height: 44px;
+  display: grid; place-items: center;
+  padding: 0; border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.auto-answer-switch:focus-visible { outline: 3px solid #0984e3; outline-offset: 3px; }
+.answer-switch-track {
+  display: block;
+  width: 40px; height: 22px;
+  padding: 2px;
+  border: 2px solid #3d405b;
+  border-radius: 12px;
+  background: #edf1f4;
+}
+.answer-switch-track::before {
+  content: '';
+  display: block;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: #3d405b;
+  transition: transform 0.15s ease;
+}
+.auto-answer-switch[aria-checked="true"] .answer-switch-track {
+  background: #55efc4;
+}
+.auto-answer-switch[aria-checked="true"] .answer-switch-track::before {
+  transform: translateX(18px);
+}
+
 /* 捉迷藏翻转区 */
 .meaning-box {
-  margin-top: 25px;
   background-color: #dfe6e9; border: 4px dashed #b2bec3;
-  border-radius: 16px; width: 100%; padding: 0 10px;
-  height: 95px; /* 固定高度，不再使用伸缩高度 */
+  border-radius: 16px; width: 100%; padding: 25px 10px 5px;
+  min-height: 101px;
   cursor: pointer; position: relative; z-index: 10; /* 高层级盖住两侧隐形区 */
   display: flex; align-items: center; justify-content: center;
   transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
@@ -1056,7 +1116,10 @@ html, body {
   transform: none;
 }
 .mystery-text { font-weight: 900; color: #636e72; font-size: 16px; }
-.meaning-text { font-size: 26px; font-weight: 900; color: #d35400; }
+.meaning-text {
+  font-size: 26px; font-size: min(26px, 8cqi); line-height: 1.2;
+  font-weight: 900; color: #d35400; overflow-wrap: anywhere;
+}
 
 .empty-display { padding: 40px 0; }
 .empty-icon { font-size: 60px; margin-bottom: 20px;}
