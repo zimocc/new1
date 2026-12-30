@@ -105,11 +105,11 @@
             <template v-else>🔊 点我听发音</template>
           </button>
 
-          <!-- 开关固定在释义框左上角，不参与切词动画 -->
+          <!-- 常显按钮固定在释义框右上角，不参与切词动画 -->
           <button type="button" class="auto-answer-switch" role="switch"
-                  aria-label="自动显示答案" title="自动显示答案"
+                  aria-label="常显中文答案" title="自动显示答案"
                   :aria-checked="autoShowAnswerEnabled" @click="toggleAutoAnswer">
-            <span class="answer-switch-track" aria-hidden="true"></span>
+            <span class="auto-answer-badge">常显</span>
           </button>
 
           <!-- 神秘翻译盒子（仅释义显示时参与滑动动画） -->
@@ -250,14 +250,14 @@
             <div class="demo-btn-wrap">
               <span class="auto-sound-badge demo-static-badge">🔊 自动发音</span>
             </div>
-            <p class="help-desc">开启后，每次切换单词都会自动朗读。想只听发音、自己猜词义？把「自动显示答案」关掉就好。</p>
+            <p class="help-desc">开启后，每次切换单词都会自动朗读。想只听发音、自己猜词义？把「常显」关掉就好。</p>
           </div>
 
           <div class="help-item">
             <div class="demo-btn-wrap">
-              <span class="answer-switch-track" aria-hidden="true"></span>
+              <span class="auto-answer-badge">常显</span>
             </div>
-            <p class="help-desc">点一下中文框左上角的小开关，圆点移到右边就会<strong>自动显示答案</strong>。关掉后，点一下虚线框看答案，再点一下就能收起。听写时也可以随时开关。</p>
+            <p class="help-desc">点一下中文框右上角的「常显」，按钮变成深蓝色后，每个单词都会<strong>自动显示答案</strong>。再点一下就能关闭，之后可以点虚线框查看或收起答案。听写时也能随时开关。</p>
           </div>
 
           <div class="help-item">
@@ -999,7 +999,7 @@ html, body {
   transform: translateY(4px);
   box-shadow: none;
 }
-.auto-sound-badge {
+.auto-sound-badge, .auto-answer-badge {
   justify-self: end;
   background-color: #74b9ff;
   color: #fff;
@@ -1007,11 +1007,13 @@ html, body {
   transform: rotate(5deg);
   box-shadow: -3px 3px 0 #3d405b;
 }
-.auto-sound-badge:active {
+.auto-sound-badge:active,
+.auto-answer-switch[aria-checked="true"] .auto-answer-badge {
   transform: rotate(5deg) translateY(3px);
   box-shadow: -1px 1px 0 #3d405b;
 }
-.auto-sound-badge-active {
+.auto-sound-badge-active,
+.auto-answer-switch[aria-checked="true"] .auto-answer-badge {
   background-color: #0984e3;
   text-shadow: 1px 1px 0px #0652a3;
 }
@@ -1059,40 +1061,30 @@ html, body {
 }
 .mt-15 { margin-top: 25px; width: 80%; font-size: 18px!important; position: relative; z-index: 10; }
 
-/* 小滑钮贴在答案框左上沿，透明点击区保留 44px 高度。 */
+/* 小徽章搭在答案框右上沿，透明点击区保留 44px 高度。 */
 .auto-answer-switch {
   position: relative;
   z-index: 11;
-  align-self: flex-start;
-  margin: 12px 0 -24px 16px;
-  width: 48px; height: 44px;
+  align-self: flex-end;
+  margin: 12px -5px -24px 0;
+  min-height: 44px;
   display: grid; place-items: center;
   padding: 0; border: 0;
   background: transparent;
   cursor: pointer;
 }
 .auto-answer-switch:focus-visible { outline: 3px solid #0984e3; outline-offset: 3px; }
-.answer-switch-track {
-  display: block;
-  width: 40px; height: 22px;
-  padding: 2px;
-  border: 2px solid #3d405b;
-  border-radius: 12px;
-  background: #edf1f4;
+.auto-answer-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  font: 900 15px/1.3 'Microsoft YaHei', sans-serif;
+  border: 3px solid #3d405b;
+  border-radius: 8px;
+  transition: all 0.1s ease;
 }
-.answer-switch-track::before {
-  content: '';
-  display: block;
-  width: 14px; height: 14px;
-  border-radius: 50%;
-  background: #3d405b;
-  transition: transform 0.15s ease;
-}
-.auto-answer-switch[aria-checked="true"] .answer-switch-track {
-  background: #55efc4;
-}
-.auto-answer-switch[aria-checked="true"] .answer-switch-track::before {
-  transform: translateX(18px);
+.auto-answer-switch:active .auto-answer-badge {
+  transform: rotate(5deg) translateY(4px) scale(0.95);
+  box-shadow: none;
 }
 
 /* 捉迷藏翻转区 */
