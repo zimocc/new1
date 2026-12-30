@@ -4,6 +4,10 @@
     <!-- 作者信息 -->
     <div class="author-info">
       <span class="author-text">✍️ by zimo</span>
+      <button type="button" class="settings-btn" aria-label="设置" title="设置"
+              aria-haspopup="dialog" @click="showSettings = true">
+        <span aria-hidden="true">⚙️</span>
+      </button>
     </div>
 
     <!-- 头部可爱统计板块 -->
@@ -56,7 +60,7 @@
 
         <div class="lesson-controls">
           <div class="lesson-badge clickable-badge" @click="openModal">
-            <span aria-hidden="true">📂</span> 第 {{ currentLessonData.lesson || currentLessonData.unit }} 课
+            <span aria-hidden="true">📂</span> {{ lessonBadge }}
           </div>
           <button type="button" class="accent-badge" :class="{'accent-british': isBritish}"
                   :aria-label="accentLabel" :title="accentLabel" @click="toggleAccent">
@@ -171,7 +175,7 @@
                :class="{'active-lesson': index === currentLessonIdx}"
                @click="selectLesson(index)">
              <span class="level-icon">⭐</span>
-             <span class="level-name">{{ currentTextbook.type === 'primary' ? 'Unit' : 'Lesson' }} {{ lessonItem.lesson || lessonItem.unit }} ({{ lessonItem.words.length }} 词)</span>
+             <span class="level-name">{{ getLessonLabel(index) }} ({{ lessonItem.words.length }} 词)</span>
           </div>
         </div>
       </div>
@@ -194,7 +198,7 @@
                :class="{'active-lesson': tb.id === currentTextbookId}"
                @click="selectTextbook(tb.id)">
              <span class="level-icon">📖</span>
-             <span class="level-name">{{ tb.name }} ({{ tb.data.length }} 单元)</span>
+             <span class="level-name">{{ tb.name }} ({{ getCourseSummary(tb.data) }})</span>
           </div>
         </div>
       </div>
@@ -272,12 +276,18 @@
             </p>
           </div>
 
+          <div class="help-item">
+            <h4>⚙️ 设置</h4>
+            <p class="help-desc">点署名右侧的齿轮，可查看本机缓存的发音。确认「清除缓存」后会停止听写和播放，学习进度和偏好都会保留。</p>
+          </div>
+
         </div>
       </div>
     </div>
 
-
-
+    <SettingsPage v-if="showSettings" :get-cache-info="speechPlayer.getCacheInfo"
+                  :clear-cache="clearSpeechCache" :is-playing="isPlaying"
+                  @close="showSettings = false" />
   </div>
 </template>
 
@@ -287,19 +297,24 @@ import { data as nce1 } from './data/nce1.js'
 import { data as p3A } from './data/3A.js'
 import { data as p3B } from './data/3B.js'
 import { data as p4A } from './data/4A.js'
+import { data as p4B } from './data/4B.js'
 import { data as ns1A } from './data/1Ans.js'
 import { data as ns1B } from './data/1Bns.js'
 import { data as ns2A } from './data/2Ans.js'
+import { data as ns2B } from './data/2Bns.js'
 import { getBritishPhonetic } from './data/britishPhonetics.js'
 import { createSpeechPlayer, normalizeAccent } from './speech.js'
+import SettingsPage from './SettingsPage.vue'
 
 const textbooks = [
   { id: '1Ans', name: '一年级上册(新启航)', type: 'primary', data: ns1A },
   { id: '1Bns', name: '一年级下册(新启航)', type: 'primary', data: ns1B },
   { id: '2Ans', name: '二年级上册(新启航)', type: 'primary', data: ns2A },
+  { id: '2Bns', name: '二年级下册(新启航)', type: 'primary', data: ns2B },
   { id: '3A', name: '三年级上册(人教PEP)', type: 'primary', data: p3A },
   { id: '3B', name: '三年级下册(人教PEP)', type: 'primary', data: p3B },
   { id: '4A', name: '四年级上册(人教PEP)', type: 'primary', data: p4A },
+  { id: '4B', name: '四年级下册(人教PEP)', type: 'primary', data: p4B },
   { id: 'nce1', name: '新概念一册', type: 'nce', data: nce1 }
 ]
 
@@ -314,6 +329,7 @@ const showMeaning = ref(false)
 const showModal = ref(false)
 const showTextbookModal = ref(false)
 const showHelpModal = ref(false)
+const showSettings = ref(false)
 const isDictating = ref(false)
 const autoPlayEnabled = ref(false)
 const autoShowAnswerEnabled = ref(false)
@@ -495,12 +511,22 @@ watch([currentLessonIdx, currentWordIdx], async () => {
   await playSpeech(currentWordText, true)
 })
 
-// 计算属性：全局统计
-const totalCourses = computed(() => currentData.value.length)
+// 附录仅在统计课数时排除，切词、听写和进度仍按完整数组的下标处理。
+const isAppendix = lesson => lesson.unit === '附录'
+const countCourses = data => data.filter(lesson => !isAppendix(lesson)).length
+const getCourseSummary = data => {
+  const count = countCourses(data)
+  return `${count} 单元${count < data.length ? ' + 附录' : ''}`
+}
+const totalCourses = computed(() => countCourses(currentData.value))
 const totalWords = computed(() => currentData.value.reduce((acc, curr) => acc + curr.words.length, 0))
 
 // 课时与单词数据
 const currentLessonData = computed(() => currentData.value[currentLessonIdx.value] || { name: '', words: [] })
+const lessonBadge = computed(() => {
+  const lesson = currentLessonData.value
+  return isAppendix(lesson) ? lesson.unit : `第 ${lesson.lesson || lesson.unit} 课`
+})
 const lessonNameParts = computed(() => (currentLessonData.value.name || '闯关进行中...').split('/'))
 const validWordList = computed(() => currentLessonData.value.words)
 const currentWordData = computed(() => validWordList.value[currentWordIdx.value] || null)
@@ -554,6 +580,7 @@ const posMap = {
   'int./n.': '感/名',
   'v./int.': '动/感',
   'prep./adv.': '介/副',
+  'conj./adv.': '连/副',
   'det./adv.': '限/副',
   'adj. & n.': '形&名',
   'adj.&n.': '形&名',
@@ -644,6 +671,7 @@ const toggleAutoPlay = async () => {
 const getLessonLabel = (lessonIdx) => {
   const lesson = currentData.value[lessonIdx]
   if (!lesson) return ''
+  if (isAppendix(lesson)) return `${lesson.unit} ${lesson.name}`
   const type = currentTextbook.value.type === 'primary' ? 'Unit' : 'Lesson'
   const num = lesson.lesson || lesson.unit
   return `${type} ${num}`
@@ -719,6 +747,11 @@ const stopDictation = () => {
   speechPlayer.stop()
 }
 
+const clearSpeechCache = () => {
+  stopDictation()
+  return speechPlayer.clearCache()
+}
+
 const startDictation = () => {
   autoPlayEnabled.value = false
   isDictating.value = true
@@ -786,7 +819,7 @@ const selectTextbook = (id) => {
 }
 
 // 任意弹窗打开时锁定 body 滚动，防止触摸事件穿透到主视图
-const anyModalOpen = computed(() => showModal.value || showTextbookModal.value || showHelpModal.value)
+const anyModalOpen = computed(() => showModal.value || showTextbookModal.value || showHelpModal.value || showSettings.value)
 watch(anyModalOpen, (open) => {
   document.body.style.overflow = open ? 'hidden' : ''
   document.documentElement.style.overflow = open ? 'hidden' : ''
@@ -829,7 +862,7 @@ body::before {
 .kid-app {
   max-width: 600px;
   margin: 0 auto;
-  padding: 25px 20px 20px 20px;
+  padding: 32px 20px 20px;
   display: flex;
   flex-direction: column;
   gap: 15px;
@@ -840,20 +873,47 @@ body::before {
 .author-info {
   position: absolute;
   top: 0;
-  right: 30px;
+  right: 4px;
+  display: flex;
+  align-items: center;
   z-index: 10;
 }
-.author-text {
-  display: inline-block;
+.author-text, .settings-btn span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
   background-color: #fff;
   color: #3d405b;
-  padding: 2px 6px;
   border-radius: 6px;
-  font-size: 11px;
   line-height: 1;
-  font-weight: 900;
   border: 2px solid #3d405b;
   box-shadow: 1px 1px 0 #3d405b;
+}
+.author-text {
+  padding: 0 6px;
+  font-size: 12px;
+  font-weight: 900;
+}
+/* 可见齿轮与署名等高，透明点击区只扩展到顶栏边缘。 */
+.settings-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 32px;
+  border: 0;
+  padding: 0 16px 0 6px;
+  background: transparent;
+  cursor: pointer;
+}
+.settings-btn span {
+  font-size: 14px;
+  width: 22px;
+  transition: all 0.1s ease;
+}
+.settings-btn:active span {
+  transform: translateY(1px);
+  box-shadow: none;
 }
 
 

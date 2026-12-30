@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { getBritishPhonetic } from '../src/data/britishPhonetics.js'
 
-for (const book of ['1Ans', '1Bns', '2Ans', '3A', '3B', '4A', 'nce1']) {
+for (const book of ['1Ans', '1Bns', '2Ans', '2Bns', '3A', '3B', '4A', '4B', 'nce1']) {
   test(`${book} 的所有词条均有英式音标`, async () => {
     const { data } = await import(`../src/data/${book}.js`)
     assert.ok(data.length)
@@ -26,6 +26,13 @@ test('区分英美读音、保留同音词，并保持教材原音标不变', ()
     ['lantern', '/ˈlæntərn/', '/ˈlæntən/'],
     ['paper-cut', '/ˈpeɪpərˌkʌt/', '/ˈpeɪpəˌkʌt/'],
     ['Spring Festival', '/ˌsprɪŋ ˈfestəvl/', '/ˌsprɪŋ ˈfestɪvl/'],
+    ['robot', '/ˈroʊbɑːt/', '/ˈrəʊbɒt/'],
+    ['shorts', '/ʃɔːrts/', '/ʃɔːts/'],
+    ['Sid', '/sɪd/', '/sɪd/'],
+    ['bathroom', '/ˈbæθruːm/', '/ˈbɑːθruːm/'],
+    ['go home', '/ɡoʊ ˈhoʊm/', '/ɡəʊ ˈhəʊm/'],
+    ['clear the table', '/klɪr ðə ˈteɪbl/', '/klɪə ðə ˈteɪbl/'],
+    ['thirty', '/ˈθɜːrti/', '/ˈθɜːti/'],
     ['student', '/ˈstuːdnt/', '/ˈstjuːdnt/'],
     ['tomato', '/təˈmeɪtoʊ/', '/təˈmɑːtəʊ/'],
     ['grass', '/ɡræs/', '/ɡrɑːs/'],
@@ -47,6 +54,8 @@ test('同形异音词按词性或原音标选择读法', () => {
   assert.equal(getBritishPhonetic({ word: 'excuse', partSpeech: 'n.' }), '/ɪkˈskjuːs/')
   assert.equal(getBritishPhonetic({ word: 'live', partSpeech: 'v.' }), '/lɪv/')
   assert.equal(getBritishPhonetic({ word: 'live', partSpeech: 'adj.' }), '/laɪv/')
+  assert.equal(getBritishPhonetic({ word: 'minute', partSpeech: 'n.' }), '/ˈmɪnɪt/')
+  assert.equal(getBritishPhonetic({ word: 'minute', partSpeech: 'adj.' }), '/maɪˈnjuːt/')
   assert.equal(getBritishPhonetic({ word: 'read', partSpeech: 'v.', phoneticSymbol: '/riːd/' }), '/riːd/')
   assert.equal(getBritishPhonetic({ word: 'read', partSpeech: 'v.', phoneticSymbol: '/red/' }), '/red/')
 })

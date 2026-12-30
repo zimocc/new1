@@ -22,8 +22,49 @@ function setup(t) {
     put(blob, k) { entries.set(JSON.stringify(k), blob); return {} },
     delete(k) { entries.delete(JSON.stringify(k)); return {} },
   }
+  const db = {
+    commit(tx, apply) {
+      apply?.()
+      tx.oncomplete()
+    },
+    transaction(name, mode) {
+      assert.equal(name, 'audio')
+      const tx = {
+        abort() { tx.onabort() },
+        objectStore(storeName) {
+          assert.equal(storeName, 'audio')
+          return {
+            ...store,
+            openCursor() {
+              assert.equal(mode, 'readonly')
+              const values = entries.values()
+              const request = {}
+              function next() {
+                const { done, value } = values.next()
+                request.result = done ? null : { value, continue: () => queueMicrotask(next) }
+                request.onsuccess()
+                if (done) db.commit(tx)
+              }
+              queueMicrotask(next)
+              return request
+            },
+            clear() {
+              assert.equal(mode, 'readwrite')
+              const request = {}
+              queueMicrotask(() => {
+                request.onsuccess?.()
+                db.commit(tx, () => entries.clear())
+              })
+              return request
+            },
+          }
+        },
+      }
+      return tx
+    },
+  }
   globalThis.indexedDB = {
-    open: () => success({ transaction: () => ({ objectStore: () => store }) }),
+    open: () => success(db),
   }
   t.mock.method(URL, 'createObjectURL', blob => {
     const url = 'blob:' + nextId++
@@ -66,8 +107,84 @@ function setup(t) {
     const player = createSpeechPlayer(value => states.push(value))
     return { player, audio, states }
   }
-  return { open, entries, store, network, urls }
+  return { open, entries, store, network, urls, db }
 }
+
+test('离线统计两种口音的条数和字节，清空后可重新下载并缓存', async t => {
+  const { open, entries, network } = setup(t)
+  const { player, audio } = open()
+  entries.set(key('water'), sound('英'))
+  entries.set(key('water', 'us'), sound('us'))
+  assert.deepEqual(await player.getCacheInfo(), { count: 2, bytes: 5 })
+  await player.clearCache()
+  assert.equal(entries.size, 0)
+  await player.clearCache()
+  assert.deepEqual(await player.getCacheInfo(), { count: 0, bytes: 0 })
+  assert.equal(network.mock.callCount(), 0)
+  const done = player.play('water')
+  await flush()
+  audio.end()
+  await done
+  assert.equal(network.mock.callCount(), 1)
+  assert.deepEqual(await player.getCacheInfo(), { count: 1, bytes: entries.get(key('water')).size })
+})
+
+test('清空会取消当前下载，迟到的响应不会播放或回写', async t => {
+  const { open, network, entries, urls } = setup(t)
+  const { player, audio } = open()
+  let respond
+  network.mock.mockImplementationOnce(() => new Promise(resolve => { respond = resolve }))
+  const done = player.play('water')
+  await flush()
+  await player.clearCache()
+  assert.equal(network.mock.calls[0].arguments[1].signal.aborted, true)
+  respond(response('late'))
+  await done
+  await flush()
+  assert.equal(audio.src, '')
+  assert.equal(urls.size, 0)
+  assert.equal(entries.size, 0)
+})
+
+test('清空等待事务提交，事务中断、失败或超时均报错', async t => {
+  const { open, db, entries } = setup(t)
+  const { player } = open()
+  entries.set(key('cat'), sound('cat'))
+  let pending
+  t.mock.method(db, 'commit', tx => { pending = tx })
+  let settled = false
+  const clear = player.clearCache().finally(() => { settled = true })
+  await flush()
+  assert.equal(settled, false)
+  pending.abort()
+  await assert.rejects(clear)
+  assert.equal(entries.size, 1)
+  const info = player.getCacheInfo()
+  await flush()
+  pending.onerror()
+  await assert.rejects(info)
+  let timeout
+  t.mock.method(globalThis, 'setTimeout', callback => { timeout = callback }, { times: 1 })
+  const stuck = player.clearCache()
+  await flush()
+  timeout()
+  await assert.rejects(stuck)
+  assert.equal(entries.size, 1)
+})
+
+test('数据库打开受阻或接口不可用时，统计和清空均报错', async t => {
+  const { open, network } = setup(t)
+  const blocked = {}
+  t.mock.method(indexedDB, 'open', () => blocked)
+  const { player } = open()
+  blocked.onblocked()
+  delete globalThis.indexedDB
+  for (const item of [player, open().player]) {
+    await assert.rejects(item.getCacheInfo())
+    await assert.rejects(item.clearCache())
+  }
+  assert.equal(network.mock.callCount(), 0)
+})
 
 test('按需获取并完整播放后才缓存，立即重听和重新打开页面都无需联网', async t => {
   const { open, entries, network, urls } = setup(t)

@@ -26,6 +26,7 @@ new1/
 ├── src/
 │   ├── main.js                  # Vue 应用挂载入口
 │   ├── App.vue                  # 主卡、词表、口音偏好和听写控制
+│   ├── SettingsPage.vue         # 设置对话框、发音缓存统计和清除确认
 │   ├── assets/backgrounds/      # 四款 SVG 背景原稿，页面使用 02 晴空纸飞机及其自适应版
 │   ├── speech.js                # 共用播放器和按口音选择的降级顺序
 │   ├── speechCache.js           # 用 IndexedDB 持久化已播放的发音音频
@@ -39,9 +40,11 @@ new1/
 │       ├── 1Ans.js              # 一年级上册(新启航)
 │       ├── 1Bns.js              # 一年级下册(新启航)
 │       ├── 2Ans.js              # 二年级上册(新启航)
+│       ├── 2Bns.js              # 二年级下册(新启航)
 │       ├── 3A.js                # 三年级上册(人教PEP)
 │       ├── 3B.js                # 三年级下册(人教PEP)
 │       ├── 4A.js                # 四年级上册(人教PEP)
+│       ├── 4B.js                # 四年级下册(人教PEP)，含 Numbers 附录
 │       ├── NCE/                 # 新概念 Excel 原始数据
 │       ├── primary-school-new-start/  # 小学新启航 Excel 原始数据
 │       ├── primary-school-peb/        # 小学人教PEP Excel 原始数据
@@ -70,14 +73,11 @@ new1/
 
 ## 三、架构特征
 
-### 3.1 单文件组件集中式架构
+### 3.1 学习页与设置页
 
 `src/App.vue` 集中管理页面状态、模板和样式。主卡和词表共用 `getPhonetic(item)`，美式读取教材的 `phoneticSymbol`，英式调用 `src/data/britishPhonetics.js` 的 `getBritishPhonetic(item)`，按教材原词形查找，必要时用词性或原音标区分读音。
 
-**原因**:
-- 应用功能单一，页面结构简单
-- 避免组件间复杂通信
-- 所有状态为局部 ref，无跨组件共享需求
+`src/SettingsPage.vue` 通过原生 `dialog.showModal()` 打开设置。学习页保持挂载，沿用 `anyModalOpen` 锁定背景滚动。设置页调用共用播放器的 `getCacheInfo()` 显示缓存条数和字节数。只有确认后才由 `App.vue` 先调用 `stopDictation()` 停止听写和播放，再调用 `speechPlayer.clearCache()` 清空发音缓存。
 
 **后续拆分建议**:
 - 若功能增长，可抽取: `WordCard.vue`, `DictationController.vue`, `LessonModal.vue`, `TextbookModal.vue`, `HelpModal.vue`
@@ -108,3 +108,4 @@ new1/
 2. **相对路径 base**: `vite.config.js` 中 `base: './'`，兼容 Cloudflare Pages 子目录部署和 Live Server 本地预览。
 3. **LocalStorage 持久化**：每套教材的进度分别保存在 `${textbookId}_progress_lesson` 和 `${textbookId}_progress_word`。所有教材共用 `pronunciation_accent`（默认英式 `uk`，保留已选美式 `us`）、`auto_play_enabled`（自动发音）和 `auto_show_answer_enabled`（自动显示答案，默认关闭）。两个开关独立保存。
 4. **LAN 访问**: `server.host: '0.0.0.0'`，允许手机等局域网设备通过 IP 直接访问开发服务器测试。
+5. **教材附录**：独立附录以 `{ unit: '附录', name: 'Numbers', words: [...] }` 追加到教材数组末尾。仅统计正式课数时排除附录。选课、切词、听写和进度恢复均使用完整数组的下标，维护时保留原单元顺序。

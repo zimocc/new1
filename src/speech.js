@@ -67,6 +67,12 @@ export function createSpeechPlayer(onPlayingChange) {
     job.resolve()
   }
 
+  async function requireCache() {
+    const cache = await cacheReady
+    if (!cache) throw new Error('发音缓存不可用')
+    return cache
+  }
+
   function play(text, accent, forceOverride = false) {
     if (!text?.trim() || (current && !forceOverride)) return Promise.resolve()
     text = text.trim()
@@ -173,6 +179,14 @@ export function createSpeechPlayer(onPlayingChange) {
   return {
     play,
     stop,
+    async getCacheInfo() {
+      return (await requireCache()).info()
+    },
+    async clearCache() {
+      // 先取消当前任务，阻止迟到的下载或播放回调在清理后写回。
+      stop()
+      return (await requireCache()).clear()
+    },
     get currentText() {
       return current?.text ?? ''
     },
