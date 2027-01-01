@@ -25,9 +25,18 @@ new1/
 │
 ├── src/
 │   ├── main.js                  # Vue 应用挂载入口
-│   ├── App.vue                  # 主卡、词表、口音偏好和听写控制
-│   ├── SettingsPage.vue         # 设置对话框、发音缓存统计和清除确认
-│   ├── assets/backgrounds/      # 四款 SVG 背景原稿，页面使用 02 晴空纸飞机及其自适应版
+│   ├── App.vue                  # 学习卡、词表、进度、偏好与听写控制
+│   ├── study.css                # 学习页局部样式
+│   ├── StudyDialog.vue          # 教材、课程和帮助弹窗
+│   ├── StudyIcon.vue            # 学习页与弹窗的 SVG 图标
+│   ├── WordArt.vue              # 按词条与答案状态显示插图或波形
+│   ├── assets/word-art/         # 39 幅本地 SVG 教学插图
+│   ├── SettingsPage.vue         # 背景选择、偏好控件、缓存统计和清除确认
+│   ├── BackgroundStickers.vue   # 预览与缩略图共用的四款贴纸
+│   ├── backgrounds.js           # 可选背景、校验、恢复与切换
+│   ├── backgrounds.css          # 背景图、预览裁切和视口适配
+│   ├── assets/backgrounds/      # 四款 SVG 背景原稿及各自的宽屏版
+│   ├── preferences.js           # 统一读写 localStorage
 │   ├── speech.js                # 共用播放器和按口音选择的降级顺序
 │   ├── speechCache.js           # 用 IndexedDB 持久化已播放的发音音频
 │   ├── router/
@@ -75,12 +84,13 @@ new1/
 
 ### 3.1 学习页与设置页
 
-`src/App.vue` 集中管理页面状态、模板和样式。主卡和词表共用 `getPhonetic(item)`，美式读取教材的 `phoneticSymbol`，英式调用 `src/data/britishPhonetics.js` 的 `getBritishPhonetic(item)`，按教材原词形查找，必要时用词性或原音标区分读音。
+`src/App.vue` 管理学习状态，使用 `study.css` 的局部样式。主卡和词表共用 `getPhonetic(item)`，美式读取教材的 `phoneticSymbol`，英式调用 `src/data/britishPhonetics.js` 的 `getBritishPhonetic(item)`，按教材原词形查找，必要时用词性或原音标区分读音。主卡把当前词、答案可见性和播放状态传给 `WordArt.vue`。
 
-`src/SettingsPage.vue` 通过原生 `dialog.showModal()` 打开设置。学习页保持挂载，沿用 `anyModalOpen` 锁定背景滚动。设置页调用共用播放器的 `getCacheInfo()` 显示缓存条数和字节数。只有确认后才由 `App.vue` 先调用 `stopDictation()` 停止听写和播放，再调用 `speechPlayer.clearCache()` 清空发音缓存。
+`StudyDialog.vue` 按 `panel` 状态显示教材、课程或使用说明。`SettingsPage.vue` 由 `showSettings` 独立控制。两者都用原生 `dialog.showModal()`，学习页保持挂载。弹窗打开时，`App.vue` 锁定页面滚动并暂停左右方向键切词。
 
-**后续拆分建议**:
-- 若功能增长，可抽取: `WordCard.vue`, `DictationController.vue`, `LessonModal.vue`, `TextbookModal.vue`, `HelpModal.vue`
+`App.vue` 引入 `backgrounds.css` 并调用 `useBackground()`。设置页通过 `v-model:background` 修改背景，取值经校验后写入根元素的 `data-background`。口音、自动发音和自动显示答案共用学习页的状态与处理函数。
+
+设置页调用 `getCacheInfo()` 统计发音条数和大小。二次确认后才由 `App.vue` 调用 `stopDictation()` 停止听写和播放，再调用 `speechPlayer.clearCache()` 清空 IndexedDB 的发音缓存。此操作保留学习进度、背景和偏好。
 
 ### 3.2 无实际路由
 
@@ -106,6 +116,6 @@ new1/
 1. **共用播放器**：`src/App.vue` 调用 `src/speech.js` 的 `createSpeechPlayer` 创建播放器。手动朗读、词表试听、自动发音和听写复用同一个 `Audio` 实例，切换口音时可中断并替换当前播放。
    播放器按口音和去除首尾空白的原文查询本地缓存。命中时直接播放音频 `Blob`，未命中或音频损坏时按原顺序请求音源。完整播放后才缓存不超过 512 KiB 的音频，存储不可用时仍可在线朗读。
 2. **相对路径 base**: `vite.config.js` 中 `base: './'`，兼容 Cloudflare Pages 子目录部署和 Live Server 本地预览。
-3. **LocalStorage 持久化**：每套教材的进度分别保存在 `${textbookId}_progress_lesson` 和 `${textbookId}_progress_word`。所有教材共用 `pronunciation_accent`（默认英式 `uk`，保留已选美式 `us`）、`auto_play_enabled`（自动发音）和 `auto_show_answer_enabled`（自动显示答案，默认关闭）。两个开关独立保存。
+3. **本地偏好与进度**由 `preferences.js` 读写。存储受限时仍可在本次学习中使用。当前教材保存在 `current_textbook`，每套教材按 `${textbookId}_progress_lesson` 和 `${textbookId}_progress_word` 独立保存进度。所有教材共用 `study_background`（默认 `sky`）、`pronunciation_accent`（默认英式 `uk`，美式 `us`）、`auto_play_enabled` 和 `auto_show_answer_enabled`（两个开关均默认关闭）。
 4. **LAN 访问**: `server.host: '0.0.0.0'`，允许手机等局域网设备通过 IP 直接访问开发服务器测试。
 5. **教材附录**：独立附录以 `{ unit: '附录', name: 'Numbers', words: [...] }` 追加到教材数组末尾。仅统计正式课数时排除附录。选课、切词、听写和进度恢复均使用完整数组的下标，维护时保留原单元顺序。

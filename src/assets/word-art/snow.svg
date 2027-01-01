@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 98">
+  <path d="M48 51c-24 0-20-34 1-32 8-20 40-19 48 2 26-4 27 30 5 30" fill="#5088ca"/>
+  <path d="M48 46c-25 0-20-31 1-27 8-20 40-19 48 2 20-4 25 25 4 25" fill="#72b1ed"/>
+  <g stroke="#389cf2" stroke-width="4" stroke-linecap="round">
+    <path id="flake" d="M47 58v18m-8-14 16 10m-16 0 16-10"/>
+    <use href="#flake" x="28" y="10"/>
+    <use href="#flake" x="56"/>
+  </g>
+</svg>

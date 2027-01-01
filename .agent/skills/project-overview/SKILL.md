@@ -1,6 +1,6 @@
 # 📖 背单词 H5 应用 — 项目 Skills 总纲
 
-> **最后更新**: 2026-04-22
+> **最后更新**: 2027-01-01
 > **维护者**: 瑾恒/瑾言's Dad
 
 本文档是项目 AI 辅助开发的"知识库入口"。后续所有对话均可引用此文档及同目录下的子文件，快速获取项目全貌。
@@ -12,7 +12,8 @@
 - **项目名称**: 背单词 (new1)
 - **定位**: 面向儿童（小学 & 新概念英语）的移动端优先 H5 单词学习工具
 - **线上部署**: Cloudflare Pages（含 Functions Serverless API 代理）
-- **核心价值**: 提供"听写模式"、"自动发音"、多教材切换和持久化学习进度等功能
+- **核心功能**包括多教材进度、听写、英美发音、自动显示答案和四款学习背景。
+- 学习页采用「轻盈蓝绿」，设置页采用「彩色贴纸」。旧版新丑风保留在本地 Git 分支 `neo-brutalism`。
 
 ---
 
@@ -21,7 +22,7 @@
 | 文件 | 内容 |
 |------|------|
 | [ARCHITECTURE](../architecture/SKILL.md) | 技术架构、目录结构、依赖关系 |
-| [DESIGN_STYLE](../design-style/SKILL.md) | UI/UX 设计规范 — Neo-Brutalism 风格系统 |
+| [DESIGN_STYLE](../design-style/SKILL.md) | 学习页、设置页、单词插图和背景的设计规范 |
 | [FEATURES](../features/SKILL.md) | 功能清单、交互逻辑、业务规则 |
 | [DATA_PIPELINE](../data-pipeline/SKILL.md) | 词汇数据格式、转换脚本、新教材接入流程 |
 | [TTS_ENGINE](../tts-engine/SKILL.md) | TTS 发音引擎架构、降级链路、Cloudflare 部署 |
