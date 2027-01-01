@@ -15,24 +15,25 @@
       <div class="stat-box box-yellow clickable-badge" @click="showTextbookModal = true">
         <!-- 玩法说明按钮 -->
         <button class="cute-btn help-btn" @click.stop="showHelpModal = true" style="color: #000; font-size: 22px; padding: 5px 15px;">!</button>
-        <span class="stat-icon">📖</span>
+        <StatIcon class="stat-icon" name="book" />
         <div class="stat-content">
           <span class="stat-label">当前教材</span>
           <span class="stat-value" :title="currentTextbook.name">{{ currentTextbook.name.length > 5 ? currentTextbook.name.slice(0, 5) : currentTextbook.name }}</span>
         </div>
       </div>
-      <button class="cute-btn btn-danger dictation-btn" :class="{'btn-danger-active': isDictating}" @click="toggleDictation">
-        {{ isDictating ? '⏹ 停止听写' : '▶️ 听写' }}
+      <button class="cute-btn btn-danger dictation-btn" :class="isDictating ? 'btn-danger-active' : 'dictation-start'" @click="toggleDictation">
+        <template v-if="isDictating">⏹ 停止听写</template>
+        <template v-else><StatIcon class="stat-icon" name="headphones" />听写</template>
       </button>
       <div class="stat-box box-pink">
-        <span class="stat-icon">📚</span>
+        <StatIcon class="stat-icon" name="books" />
         <div class="stat-content">
            <span class="stat-label">总课程/总单词</span>
            <span class="stat-value">{{ totalCourses }}课/{{ totalWords }}词</span>
         </div>
       </div>
       <div class="stat-box box-green">
-        <span class="stat-icon">🔤</span>
+        <StatIcon class="stat-icon" name="cards" />
         <div class="stat-content">
            <span class="stat-label">本课单词</span>
            <span class="stat-value">{{ currentLessonProgressStr }}</span>
@@ -228,14 +229,14 @@
           <div class="help-item">
             <div class="demo-btn-wrap">
               <div class="stat-box box-yellow demo-static-badge" style="display: inline-flex; justify-content: center; min-width: 130px; transform: rotate(-2deg) !important; padding: 5px 15px;">
-                <span style="font-size: 20px;">📖</span>
+                <StatIcon name="book" style="font-size: 20px;" />
                 <div style="display: flex; flex-direction: column; text-align: left; margin-left: 6px;">
                   <span style="font-size: 13px; font-weight: 900; color: #3d405b; line-height: 1;">当前教材</span>
                   <span style="font-size: 15px; font-weight: 900; color: #3B415A; line-height: 1.2;">切换...</span>
                 </div>
               </div>
             </div>
-            <p class="help-desc">想要学习其他教材？点击主页左上角带有 📖 图标的黄色【当前教材】卡片，即可打开列表，自由切换想学的内容。</p>
+            <p class="help-desc">想要学习其他教材？点击主页左上角带有 <StatIcon name="book" /> 图标的黄色【当前教材】卡片，即可打开列表，自由切换想学的内容。</p>
           </div>
 
           <div class="help-item">
@@ -268,7 +269,7 @@
 
           <div class="help-item">
             <div class="demo-btn-wrap">
-              <button class="cute-btn btn-danger demo-static-btn">▶️ 听写</button>
+              <button class="cute-btn btn-danger dictation-start demo-static-btn"><StatIcon name="headphones" /> 听写</button>
             </div>
             <p class="help-desc">
               每个单词会<strong>朗读3遍</strong>（每遍间隔2秒）。<br>
@@ -312,6 +313,7 @@ import { readPreference, savePreference } from './preferences.js'
 import { useBackground } from './backgrounds.js'
 import './backgrounds.css'
 import SettingsPage from './SettingsPage.vue'
+import StatIcon from './StatIcon.vue'
 
 const textbooks = [
   { id: '1Ans', name: '一年级上册(新启航)', type: 'primary', data: ns1A },
@@ -932,15 +934,27 @@ html, body {
   gap: 6px;
   text-align: center;
 }
-.box-yellow { background-color: #FEE685; }
+.box-yellow { background-color: #fff3bf; }
 .box-pink { background-color: #FFD6A7; }
 .box-blue { background-color: #A2F4FD; }
-.box-green { background-color: #96F7E4; }
+.box-green { background-color: #d6f8ed; }
 
-.stat-icon { font-size: 24px; }
+.stat-icon { font-size: 34px; }
 .stat-content { display: flex; flex-direction: column; align-items: center; white-space: nowrap; }
 .stat-label { font-size: 13px; color: #3d405b; font-weight: 900; }
 .stat-value { font-size: 17px; font-weight: 900; color: #3B415A }
+
+/* 给左上角的帮助按钮留出空隙 */
+@media (max-width: 419px) {
+  .stats-grid .box-yellow { padding-left: 20px; }
+  .box-yellow > .stat-icon { transform: translateY(4px); }
+}
+@media (max-width: 389px) {
+  .stats-grid .stat-box { min-height: 67px; padding-inline: 4px; gap: 4px; }
+  .stats-grid .box-yellow { padding-left: 16px; }
+  .stat-icon { font-size: clamp(24px, 8vw, 30px); }
+  .stat-value { font-size: clamp(14px, 4.4vw, 17px); }
+}
 
 
 /* === 中间发音与学习区 === */
@@ -983,8 +997,14 @@ html, body {
   box-shadow: 0 0px 0 #3d405b !important;
   transform: translateY(5px);
 }
+.dictation-start {
+  background-color: #ffdfd3;
+  color: #303450;
+  text-shadow: none;
+}
 .dictation-btn {
   display: flex;
+  gap: 8px;
   align-items: center;
   justify-content: center;
   height: 100%;
