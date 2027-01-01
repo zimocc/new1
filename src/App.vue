@@ -79,7 +79,7 @@
         <!-- 切课时连同标题容器一起替换，避免上一课的退场动画与新提示重叠。 -->
         <div class="lesson-name-wrapper" :key="`${currentTextbookId}-${currentLessonIdx}`">
           <Transition name="toast-pop" appear>
-            <div v-if="toast" class="toast-notification" :class="{ 'lesson-toast': toast.icon === 'folder' }" role="status">
+            <div v-if="toast" class="toast-notification" role="status">
               <StatIcon v-if="toast.icon === 'book'" name="book" />
               <UiIcon v-else :name="toast.icon" />
               {{ toast.message }}
@@ -140,7 +140,7 @@
           <button v-if="!isFirstWordGlobal" type="button" class="cute-btn btn-action" aria-label="上一个" @click="prevWord">
             <UiIcon name="prev" />
           </button>
-          <button v-if="!isLastWordGlobal" type="button" class="cute-btn btn-action btn-next" aria-label="下一个" @click="nextWord">
+          <button v-if="!isLastWordGlobal" type="button" class="cute-btn btn-action" aria-label="下一个" @click="nextWord">
             <UiIcon name="next" />
           </button>
         </div>
@@ -1106,7 +1106,7 @@ html, body {
   box-shadow: 0 4px 0 #3d405b;
 }
 .lesson-badge svg, .accent-badge svg, .auto-sound-badge svg, .auto-answer-badge svg,
-.btn-primary svg, .mystery-text svg, .level-icon, .toast-notification svg { font-size: 1.15em; }
+.btn-primary svg, .mystery-text svg, .level-icon { font-size: 1.15em; }
 .accent-british { background-color: #FFD6A7; }
 .accent-badge:active {
   transform: translateY(4px);
@@ -1246,13 +1246,11 @@ html, body {
 
 .actions-row {
   margin-top: 25px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
   gap: 15px;
   position: relative;
   z-index: 10;
 }
-.btn-next { grid-column: 2; }
 
 /* 两侧点击切换热区 */
 .tap-zone {
@@ -1558,30 +1556,22 @@ html, body {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  background-color: #3d405b;
-  color: #fff;
+  background-color: #d6f8ed;
+  color: #3d405b;
   font-weight: 900;
-  font-size: 16px;
-  padding: 12px clamp(12px, 8cqi, 28px);
+  font-size: clamp(14px, 6.5cqi, 18px);
+  line-height: 1.25;
+  padding: 7px 16px;
   border-radius: 14px;
-  border: 4px solid #2d3436;
-  box-shadow: 0 6px 0 #2d3436;
+  border: 3px solid currentColor;
+  box-shadow: 0 3px 0 currentColor;
   z-index: 9999;
   white-space: nowrap;
   text-align: center;
   pointer-events: none;
 }
 
-.lesson-toast {
-  background-color: #d6f8ed;
-  color: #3d405b;
-  border: 3px solid currentColor;
-  box-shadow: 0 3px 0 currentColor;
-  padding: 7px 16px;
-  font-size: 18px;
-  line-height: 1.25;
-}
-.lesson-toast svg { font-size: 1.25em; }
+.toast-notification svg { font-size: 1.25em; }
 
 /* 提示退出后才恢复标题，始终保留标题（含多行）的占位。 */
 .toast-notification + .lesson-name {
