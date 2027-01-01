@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <defs>
+    <linearGradient id="vanilla" x2=".3" y2="1">
+      <stop stop-color="#FFF3D7"/><stop offset=".46" stop-color="#FFF8E7"/><stop offset="1" stop-color="#FFF2D7"/>
+    </linearGradient>
+    <path id="star" d="M0-10 Q1-10 3-4L9-3Q11-2 8 0L5 3Q7 10 5 9L-.5 6 -6 9Q-8 9-6 3L-10-2Q-11-4-4-4Z"/>
+    <path id="shine" d="M0-10Q1-2 9 0Q1 1 0 10Q-1 1-9 0Q-1-2 0-10"/>
+    <g id="spring" fill="none" stroke-linecap="round" stroke-width="4.1">
+      <path stroke="#89D9C0" d="M-20 3 Q-16-8-11-2C-7 6-3 7 1 0S9-6 12 1 Q16 10 21-2"/>
+      <path stroke="#C2EADA" stroke-width="1.3" d="M-16-2q2-3 4-1m17-.4q3-2 5 1"/>
+    </g>
+    <g id="bow" fill="none">
+      <path stroke="#FFAD92" stroke-width="5" d="M-16 6C-16-19 16-17 16 6"/>
+      <path stroke="#FFCB78" stroke-width="4" d="M-9 6C-10-10 9-10 9 6"/>
+    </g>
+    <g id="notch">
+      <path fill="#AFACEF" d="M-11-4L7-5 12 4-7 4Z"/>
+      <path fill="#CAC8F8" d="M-11-4L7-5 9-1-9-1Z"/>
+    </g>
+    <g id="ring" fill="none" stroke-width="4.6">
+      <path stroke="#94CEEF" d="M-7 1C-8-10 8-10 8 0C8 9-6 10-7 1Z"/>
+      <path stroke="#B2DEF6" d="M-7 1Q-8-6-1-7"/>
+    </g>
+    <g id="ribbon">
+      <path fill="#FCB0BC" d="M-15-6L12-8 17 1-13 4Z"/>
+      <path fill="#F5949E" d="M-13 4L1 2 5 11Z"/>
+      <path fill="#FFB6C2" d="M-24 9L-4 5 5 11-19 17Z"/>
+    </g>
+    <g id="lemon">
+      <path fill="#FFCE76" d="M-14-5C-15 18 14 18 15-5Z"/>
+      <path fill="none" stroke="#FFF1C8" stroke-width="2.1" d="M-8-1l3 4M0-1v6M8-2L5 3"/>
+    </g>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#vanilla)"/>
+  <style>svg svg { overflow: visible; width: 1px; height: 1px; }</style>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <svg x="1%" y="0.4%"><use xlink:href="#ribbon" transform="rotate(-30) scale(1.18)"/></svg>
+    <circle fill="#FBC472" cx="11.5%" cy="1.5%" r="3.2"/>
+    <svg x="23.3%" y="1.3%"><use xlink:href="#spring" transform="rotate(-11)"/></svg>
+    <svg x="38.7%" y="1.9%"><use xlink:href="#star" fill="#FFAD87" transform="rotate(13)"/></svg>
+    <svg x="50.5%" y="0.5%"><use xlink:href="#notch" transform="rotate(-39) scale(.78)"/></svg>
+    <svg x="77.2%" y="0.8%"><use xlink:href="#bow" transform="rotate(22)"/></svg>
+    <svg x="97.2%" y="2.1%"><use xlink:href="#ring" transform="rotate(21) scale(1.24)"/></svg>
+    <svg x="18.7%" y="7%"><use xlink:href="#shine" fill="#ACA9EC" transform="rotate(7)"/></svg>
+    <circle cx="50.3%" cy="5.7%" r="3.5" fill="#F7A6B0"/>
+    <svg x="68.2%" y="7%"><use xlink:href="#ribbon" transform="rotate(34) scale(.65)"/></svg>
+    <svg x="1%" y="9%"><use xlink:href="#lemon" transform="rotate(-66)"/></svg>
+    <svg x="12.1%" y="12.3%"><use xlink:href="#notch" transform="rotate(-33) scale(.83)"/></svg>
+    <svg x="30%" y="11.8%"><use xlink:href="#ring" transform="scale(.79)"/></svg>
+    <svg x="50.3%" y="12%"><use xlink:href="#star" fill="#84D7BF" transform="rotate(-12) scale(.87)"/></svg>
+    <svg x="83.6%" y="12%"><use xlink:href="#spring" transform="rotate(7) scale(.82)"/></svg>
+    <svg x="97.9%" y="9.6%"><use xlink:href="#star" transform="rotate(17) scale(.89)" fill="none" stroke="#F89CA9" stroke-width="3"/></svg>
+    <circle fill="#A5D6ED" cx="2.3%" cy="15.9%" r="3"/>
+    <svg x="36.4%" y="16.7%"><use xlink:href="#bow" transform="rotate(24) scale(.7)"/></svg>
+    <svg x="97.4%" y="17.7%"><use xlink:href="#notch" transform="rotate(54)"/></svg>
+    <svg x="2.1%" y="22.9%"><use xlink:href="#spring" transform="rotate(81) scale(.77)"/></svg>
+    <svg x="17.4%" y="21.9%"><use xlink:href="#star" transform="rotate(19) scale(.7)" fill="#FFA9B5"/></svg>
+    <circle fill="#FAC465" cx="30.5%" cy="21.4%" r="3.4"/>
+    <svg x="40.8%" y="22%"><use xlink:href="#notch" transform="rotate(-26) scale(.72)"/></svg>
+    <svg x="60.5%" y="21.3%"><use xlink:href="#ribbon" transform="rotate(-25) scale(.6)"/></svg>
+    <svg x="77.9%" y="22.2%"><use xlink:href="#shine" transform="scale(.97)" fill="#75CCB8"/></svg>
+    <svg x="92.1%" y="21.9%"><use xlink:href="#lemon" transform="rotate(-23) scale(.68)"/></svg>
+    <circle fill="#F6A7B0" cx="97.9%" cy="23.9%" r="2.7"/>
+    <svg x="100%" y="30.1%"><use xlink:href="#bow" transform="rotate(-79) scale(1.15)"/></svg>
+    <svg x="2.8%" y="30.7%"><use xlink:href="#star" fill="#B4AEF0" transform="rotate(-15) scale(.85)"/></svg>
+    <svg x="67.9%" y="28.6%"><use xlink:href="#ring" transform="scale(.78)"/></svg>
+    <svg x="82.1%" y="35%"><use xlink:href="#notch" transform="rotate(-67)"/></svg>
+    <svg x="1%" y="38.2%"><use xlink:href="#ribbon" transform="rotate(-33) scale(.92)"/></svg>
+    <circle fill="#84D8BC" cx="97.4%" cy="37.4%" r="4.4"/>
+    <svg x="40.3%" y="37.3%"><use xlink:href="#lemon" transform="rotate(16) scale(.85)"/></svg>
+    <svg x="21%" y="43.8%"><use xlink:href="#shine" fill="#90C9E8" transform="rotate(8) scale(.8)"/></svg>
+    <svg x="62.8%" y="43%"><use xlink:href="#spring" transform="rotate(-31) scale(.85)"/></svg>
+    <svg x="96.9%" y="44.4%"><use xlink:href="#ring" transform="scale(.89)"/></svg>
+    <circle fill="#F9C273" cx="2.1%" cy="45.9%" r="3.2"/>
+    <svg x="35.6%" y="52.4%"><use xlink:href="#star" fill="none" stroke="#B4B0ED" stroke-width="3.2" transform="rotate(-19)"/></svg>
+    <svg x="96.4%" y="52.7%"><use xlink:href="#ribbon" transform="rotate(59) scale(.78)"/></svg>
+    <circle fill="#A6D3EE" cx="59%" cy="56.9%" r="3.6"/>
+    <svg x="79%" y="60.1%"><use xlink:href="#bow" transform="rotate(-16) scale(.8)"/></svg>
+    <svg x="1.5%" y="61.1%"><use xlink:href="#ring" transform="scale(1.12)"/></svg>
+    <use xlink:href="#shine" x="98.2%" y="60.2%" fill="#B2ADEC"/>
+    <svg x="23.8%" y="65.8%"><use xlink:href="#notch" transform="rotate(53) scale(.82)"/></svg>
+    <svg x="97.9%" y="67.8%"><use xlink:href="#spring" transform="rotate(83)"/></svg>
+    <svg x="1.5%" y="70%"><use xlink:href="#lemon" transform="rotate(-27) scale(.9)"/></svg>
+    <svg x="61.8%" y="69.4%"><use xlink:href="#star" transform="rotate(14)" fill="#FFACBB"/></svg>
+    <circle fill="#FFABB9" cx="3.1%" cy="75.2%" r="3.6"/>
+    <svg x="40.3%" y="76.3%"><use xlink:href="#spring" transform="rotate(13) scale(.87)"/></svg>
+    <svg x="97.2%" y="77.6%"><use xlink:href="#star" transform="rotate(10) scale(.86)" fill="#FFC476"/></svg>
+    <svg x="2.1%" y="81.9%"><use xlink:href="#notch" transform="rotate(-49)"/></svg>
+    <svg x="79.7%" y="83.6%"><use xlink:href="#ring" transform="scale(.72)"/></svg>
+    <svg x="19%" y="85.2%"><use xlink:href="#ribbon" transform="rotate(42) scale(.7)"/></svg>
+    <svg x="2.3%" y="89%"><use xlink:href="#star" transform="rotate(-17) scale(.84)" fill="none" stroke="#7CD1B8" stroke-width="3.1"/></svg>
+    <svg x="55.4%" y="88.5%"><use xlink:href="#lemon" transform="rotate(-33) scale(.88)"/></svg>
+    <svg x="88.5%" y="91.6%"><use xlink:href="#notch" transform="rotate(28) scale(.79)"/></svg>
+    <circle fill="#8CDBBC" cx="97.7%" cy="91.2%" r="3.6"/>
+    <svg x="3.3%" y="96.3%"><use xlink:href="#bow" transform="rotate(-24) scale(1.1)"/></svg>
+    <svg x="19%" y="96.6%"><use xlink:href="#ring" transform="scale(.85)"/></svg>
+    <svg x="47.9%" y="96.2%"><use xlink:href="#spring" transform="rotate(-8)"/></svg>
+    <circle fill="#B5ACED" cx="63.1%" cy="98.5%" r="4"/>
+    <svg x="72.1%" y="96.4%"><use xlink:href="#star" transform="rotate(16)" fill="#FFBE75"/></svg>
+    <svg x="85.4%" y="98.6%"><use xlink:href="#notch" transform="rotate(-47)"/></svg>
+    <svg x="97.2%" y="95.9%"><use xlink:href="#ribbon" transform="rotate(23) scale(1.14)"/></svg>
+    <circle fill="#FFD493" cx="11.5%" cy="99.2%" r="3.1"/>
+  </g>
+</svg>
