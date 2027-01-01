@@ -140,7 +140,7 @@
           <button v-if="!isFirstWordGlobal" type="button" class="cute-btn btn-action" aria-label="上一个" @click="prevWord">
             <UiIcon name="prev" />
           </button>
-          <button v-if="!isLastWordGlobal" type="button" class="cute-btn btn-action" aria-label="下一个" @click="nextWord">
+          <button v-if="!isLastWordGlobal" type="button" class="cute-btn btn-action btn-next" aria-label="下一个" @click="nextWord">
             <UiIcon name="next" />
           </button>
         </div>
@@ -1148,7 +1148,7 @@ html, body {
 .word-text {
   /* 保留原有字号上限，按卡片可用宽度和平均字符宽度缩放长词 */
   font-size: var(--word-size);
-  font-size: min(var(--word-size), max(18px, 165cqi / var(--word-length)));
+  font-size: min(var(--word-size), max(18px, 160cqi / var(--word-length)));
   font-weight: 900; color: #3d405b;
   margin: 0; text-shadow: 3px 3px 0px #fdcb6e;
   overflow-wrap: anywhere; max-width: 100%;
@@ -1244,7 +1244,15 @@ html, body {
 .empty-display { padding: 40px 0; }
 .empty-icon { font-size: 60px; margin-bottom: 20px;}
 
-.actions-row { margin-top: 25px; display: flex; gap: 15px; position: relative; z-index: 10; }
+.actions-row {
+  margin-top: 25px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+  position: relative;
+  z-index: 10;
+}
+.btn-next { grid-column: 2; }
 
 /* 两侧点击切换热区 */
 .tap-zone {
