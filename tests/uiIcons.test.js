@@ -25,6 +25,17 @@ function* elements(node) {
   }
 }
 
+test('使用说明与当前教材由同级按钮分别打开', () => {
+  const { descriptor } = parse(read('App.vue'))
+  const click = node => node.props?.find(p => p.name === 'on' && p.arg?.content === 'click')
+  const opens = modal => node => node.tag === 'button' && click(node)?.exp?.content.includes(modal)
+  const group = [...elements(descriptor.template.ast)].find(node => node.children.some(opens('showHelpModal')))
+  assert.ok(group && group.tag !== 'button' && !click(group))
+  const help = group.children.find(opens('showHelpModal'))
+  const textbook = group.children.find(opens('showTextbookModal'))
+  assert.ok(textbook && textbook !== help)
+})
+
 test('切词按钮只显示对应方向的箭头并保留中文无障碍名称', () => {
   const { descriptor } = parse(read('App.vue'))
   const buttons = [...elements(descriptor.template.ast)].filter(node => node.tag === 'button')

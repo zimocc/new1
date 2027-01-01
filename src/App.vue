@@ -12,16 +12,18 @@
 
     <!-- 头部可爱统计板块 -->
     <header class="stats-grid">
-      <div class="stat-box box-yellow clickable-badge" @click="showTextbookModal = true">
+      <div class="textbook-controls">
         <!-- 玩法说明按钮 -->
-        <button type="button" class="cute-btn help-btn" aria-label="使用说明" @click.stop="showHelpModal = true">
+        <button type="button" class="cute-btn help-btn" aria-label="使用说明" @click="showHelpModal = true">
           <UiIcon name="help" />
         </button>
-        <StatIcon class="stat-icon" name="book" />
-        <div class="stat-content">
-          <span class="stat-label">当前教材</span>
-          <span class="stat-value" :title="currentTextbook.name">{{ currentTextbook.name.length > 5 ? currentTextbook.name.slice(0, 5) : currentTextbook.name }}</span>
-        </div>
+        <button type="button" class="stat-box box-yellow clickable-badge" @click="showTextbookModal = true">
+          <StatIcon class="stat-icon" name="book" />
+          <span class="stat-content">
+            <span class="stat-label">当前教材</span>
+            <span class="stat-value" :title="currentTextbook.name">{{ currentTextbook.name.length > 5 ? currentTextbook.name.slice(0, 5) : currentTextbook.name }}</span>
+          </span>
+        </button>
       </div>
       <button class="cute-btn btn-danger dictation-btn" :class="isDictating ? 'btn-danger-active' : 'dictation-start'" @click="toggleDictation">
         <template v-if="isDictating"><UiIcon name="stop" />停止听写</template>
@@ -288,8 +290,8 @@
               <button class="cute-btn btn-danger dictation-start demo-static-btn"><StatIcon name="headphones" /> 听写</button>
             </div>
             <p class="help-desc">
-              每个单词会<strong>朗读3遍</strong>（每遍间隔2秒）。<br>
-              随后中场休息<strong>5秒</strong>后进入下一个单词的循环，适合拿出纸笔一起听写。
+              每个单词会<strong>朗读3遍</strong>（每遍间隔2秒），再等<strong>5秒</strong>自动切到下一个词。<br>
+              提前写好时，可以直接切词或在词表里选词，听写会从新词的第一遍开始。
             </p>
           </div>
 
@@ -733,26 +735,27 @@ const executePrev = () => {
 }
 
 const nextWord = () => {
-  if (isDictating.value) toggleDictation()
   if (isLastWordGlobal.value) {
     showToast('celebrate', '已经是最后一个单词啦！')
     return
   }
   executeNext()
+  if (isDictating.value) startDictation()
 }
 const prevWord = () => {
-  if (isDictating.value) toggleDictation()
   if (isFirstWordGlobal.value) {
     showToast('book', '已经是第一个单词啦！')
     return
   }
   executePrev()
+  if (isDictating.value) startDictation()
 }
 const selectWord = (idx) => {
-  if (isDictating.value) toggleDictation()
+  if (idx === currentWordIdx.value) return
   enableWordSlide.value = true
   slideDirection.value = idx > currentWordIdx.value ? 'next' : 'prev'
   currentWordIdx.value = idx
+  if (isDictating.value) startDictation()
 }
 
 // 卡片热区点击（带烟花反馈）
@@ -790,7 +793,7 @@ const startDictation = () => {
     if (!text) return stopDictation()
 
     await playSpeech(text, true)
-    // 停止听写或切换口音时，旧播放结束后不能再安排下一遍。
+    // 手动切词、切换口音或停止听写后，旧播放不能再安排下一遍。
     if (cycleId !== dictationInstance) return
 
     if (repeat < 3) {
@@ -941,6 +944,14 @@ html, body {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 15px;
+}
+.textbook-controls {
+  position: relative;
+  display: grid;
+}
+.textbook-controls .stat-box {
+  font: inherit;
+  color: inherit;
 }
 .stat-box {
   position: relative;
@@ -1423,8 +1434,8 @@ html, body {
 /* === 帮助说明按钮与浮层 === */
 .help-btn {
   position: absolute;
-  top: -12px;
-  left: -12px;
+  top: -8px;
+  left: -8px;
   width: 32px;
   height: 32px;
   border-radius: 50%;
