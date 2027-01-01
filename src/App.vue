@@ -76,20 +76,20 @@
             <UiIcon name="sound" /> {{ autoPlayEnabled ? '关闭发音' : '自动发音' }}
           </button>
         </div>
-        <div class="lesson-name-wrapper">
-          <h2 class="lesson-name" :style="{ '--title-length': currentLessonData.name?.length || 1 }">
-            <template v-for="(part, index) in lessonNameParts" :key="index">
-              <template v-if="index">/<wbr></template>{{ part }}
-            </template>
-          </h2>
-          <!-- Toast 通知弹窗（定位到章节标题位置） -->
-          <Transition name="toast-pop">
-            <div class="toast-notification" v-if="toast" role="status">
+        <!-- 切课时连同标题容器一起替换，避免上一课的退场动画与新提示重叠。 -->
+        <div class="lesson-name-wrapper" :key="`${currentTextbookId}-${currentLessonIdx}`">
+          <Transition name="toast-pop" appear>
+            <div v-if="toast" class="toast-notification" :class="{ 'lesson-toast': toast.icon === 'folder' }" role="status">
               <StatIcon v-if="toast.icon === 'book'" name="book" />
               <UiIcon v-else :name="toast.icon" />
               {{ toast.message }}
             </div>
           </Transition>
+          <h2 class="lesson-name" :style="{ '--title-length': currentLessonData.name?.length || 1 }">
+            <template v-for="(part, index) in lessonNameParts" :key="index">
+              <template v-if="index">/<wbr></template>{{ part }}
+            </template>
+          </h2>
         </div>
 
         <!-- 当前单词展示区 -->
@@ -371,12 +371,15 @@ let isReadyForAutoPlay = false
 const toast = ref(null)
 let toastTimer = null
 
+const clearToast = () => {
+  clearTimeout(toastTimer)
+  toast.value = null
+}
+
 const showToast = (icon, message, duration = 1800) => {
+  clearTimeout(toastTimer)
   toast.value = { icon, message }
-  if (toastTimer) clearTimeout(toastTimer)
-  toastTimer = setTimeout(() => {
-    toast.value = null
-  }, duration)
+  toastTimer = setTimeout(clearToast, duration)
 }
 
 // 烟花粒子效果
@@ -417,7 +420,7 @@ const enableWordSlide = ref(false) // 切词时启用，恢复进度或跳转课
 const progressLoaded = ref(false) // 首屏先恢复进度，再渲染单词区，避免闪出默认首词
 
 onUnmounted(() => {
-  if (toastTimer) clearTimeout(toastTimer)
+  clearToast()
   stopDictation()
 })
 
@@ -708,7 +711,6 @@ const executeNext = () => {
   if (currentWordIdx.value < validWordList.value.length - 1) {
     currentWordIdx.value++
   } else if (currentLessonIdx.value < currentData.value.length - 1) {
-    const oldLessonIdx = currentLessonIdx.value
     currentLessonIdx.value++
     currentWordIdx.value = 0
     // 跨课时切换时显示 toast
@@ -809,6 +811,7 @@ const toggleDictation = () => {
 }
 
 const selectLesson = (idx) => {
+  clearToast()
   enableWordSlide.value = false
   currentLessonIdx.value = idx
   currentWordIdx.value = 0
@@ -839,6 +842,7 @@ const scrollModalToTop = () => {
 }
 
 const selectTextbook = (id) => {
+  clearToast()
   currentTextbookId.value = id
   showTextbookModal.value = false
 }
@@ -1560,31 +1564,35 @@ html, body {
   pointer-events: none;
 }
 
-/* Toast 弹出/消失动画 */
-.toast-pop-enter-active {
-  animation: toast-in 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+.lesson-toast {
+  background-color: #d6f8ed;
+  color: #3d405b;
+  border: 3px solid currentColor;
+  box-shadow: 0 3px 0 currentColor;
+  padding: 7px 16px;
+  font-size: 18px;
+  line-height: 1.25;
 }
-.toast-pop-leave-active {
-  animation: toast-out 0.25s ease-in forwards;
+.lesson-toast svg { font-size: 1.25em; }
+
+/* 提示退出后才恢复标题，始终保留标题（含多行）的占位。 */
+.toast-notification + .lesson-name {
+  opacity: 0;
+  transition: none;
 }
-@keyframes toast-in {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.5);
+@media (prefers-reduced-motion: no-preference) {
+  .lesson-name { transition: opacity 0.14s ease-out; }
+  .toast-pop-enter-active {
+    animation: toast-in 0.24s cubic-bezier(0.2, 0.9, 0.35, 1.4);
   }
-  100% {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
+  .toast-pop-leave-active {
+    animation: toast-out 0.13s ease-in forwards;
   }
-}
-@keyframes toast-out {
-  0% {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
+  @keyframes toast-in {
+    from { opacity: 0; transform: translate(-50%, -50%) scale(0.82); }
   }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.7);
+  @keyframes toast-out {
+    to { opacity: 0; transform: translate(-50%, -50%) scale(0.94); }
   }
 }
 </style>
