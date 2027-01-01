@@ -1,9 +1,11 @@
 <template>
   <dialog ref="dialog" class="settings-page card-shadow" aria-labelledby="settings-title" @close.self="emit('close')">
     <header class="modal-header">
-      <h2 id="settings-title"><span aria-hidden="true">⚙️</span> 设置</h2>
+      <h2 id="settings-title"><UiIcon name="settings" /> 设置</h2>
       <button ref="closeButton" type="button" class="cute-btn btn-danger close-btn"
-              aria-label="关闭设置" autofocus @click="dialog.close()">✖</button>
+              aria-label="关闭设置" autofocus @click="dialog.close()">
+        <UiIcon name="close" />
+      </button>
     </header>
 
     <div class="settings-body">
@@ -25,7 +27,7 @@
       <section class="preferences">
         <h3>学习偏好</h3>
         <div class="row">
-          <span class="emoji" aria-hidden="true">🌍</span> 英语口音
+          <UiIcon class="preference-icon" name="globe" /> 英语口音
           <div class="accents" role="group" aria-label="英语口音">
             <button v-for="(label, id) in accents" :key="id" type="button"
                     :aria-pressed="accent === id" @click="accent !== id && emit('toggle-accent')">
@@ -35,18 +37,18 @@
         </div>
         <button type="button" class="row" role="switch" :aria-checked="autoPlay"
                 :disabled="isDictating" @click="emit('toggle-auto-play')">
-          <span class="emoji" aria-hidden="true">🔊</span> 自动发音
+          <UiIcon class="preference-icon" name="sound" /> 自动发音
           <small v-if="isDictating">听写中</small>
           <span class="switch" aria-hidden="true">{{ autoPlay ? '开' : '关' }}</span>
         </button>
         <button type="button" class="row" role="switch" :aria-checked="autoAnswer" @click="emit('toggle-auto-answer')">
-          <span class="emoji" aria-hidden="true">👀</span> 自动显示答案
+          <UiIcon class="preference-icon" name="show" /> 自动显示答案
           <span class="switch" aria-hidden="true">{{ autoAnswer ? '开' : '关' }}</span>
         </button>
       </section>
 
       <footer class="cache-panel">
-        <span class="emoji" aria-hidden="true">📦</span>
+        <UiIcon class="preference-icon" name="box" />
         <div>发音缓存<small role="status">{{ status }}</small></div>
         <button ref="clearButton" type="button" class="cute-btn btn-danger clear" aria-haspopup="dialog"
                 :disabled="!canClear" @click="confirmClear">清除缓存</button>
@@ -70,6 +72,7 @@
 <script setup>
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { backgrounds } from './backgrounds.js'
+import UiIcon from './UiIcon.vue'
 
 const accents = { uk: '英式', us: '美式' }
 const background = defineModel('background', { type: String, required: true })
@@ -274,7 +277,7 @@ button:disabled { cursor: not-allowed; }
   font-size: 17px;
 }
 .row + .row { border-top: 2px dashed #dfe3ee; }
-.emoji { font-size: 22px; line-height: 1; }
+.preference-icon { font-size: 22px; }
 .accents, .switch {
   display: flex;
   margin-left: auto;
@@ -355,7 +358,7 @@ small { font-size: 13px; color: #586079; font-weight: bold; }
   dialog { --gutter: 12px; }
   .row, .cache-panel { font-size: 15px; gap: 6px; }
   .clear { padding-inline: 8px; font-size: 14px; }
-  .emoji { font-size: 19px; }
+  .preference-icon { font-size: 19px; }
   small { font-size: 12px; }
 }
 @media (max-height: 720px) {

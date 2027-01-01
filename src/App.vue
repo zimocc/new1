@@ -3,10 +3,10 @@
     
     <!-- 作者信息 -->
     <div class="author-info">
-      <span class="author-text">✍️ by zimo</span>
+      <span class="author-text"><UiIcon name="pencil" /> by zimo</span>
       <button type="button" class="settings-btn" aria-label="设置" title="设置"
               aria-haspopup="dialog" @click="showSettings = true">
-        <span aria-hidden="true">⚙️</span>
+        <span><UiIcon name="settings" /></span>
       </button>
     </div>
 
@@ -14,7 +14,9 @@
     <header class="stats-grid">
       <div class="stat-box box-yellow clickable-badge" @click="showTextbookModal = true">
         <!-- 玩法说明按钮 -->
-        <button class="cute-btn help-btn" @click.stop="showHelpModal = true" style="color: #000; font-size: 22px; padding: 5px 15px;">!</button>
+        <button type="button" class="cute-btn help-btn" aria-label="使用说明" @click.stop="showHelpModal = true">
+          <UiIcon name="help" />
+        </button>
         <StatIcon class="stat-icon" name="book" />
         <div class="stat-content">
           <span class="stat-label">当前教材</span>
@@ -22,7 +24,7 @@
         </div>
       </div>
       <button class="cute-btn btn-danger dictation-btn" :class="isDictating ? 'btn-danger-active' : 'dictation-start'" @click="toggleDictation">
-        <template v-if="isDictating">⏹ 停止听写</template>
+        <template v-if="isDictating"><UiIcon name="stop" />停止听写</template>
         <template v-else><StatIcon class="stat-icon" name="headphones" />听写</template>
       </button>
       <div class="stat-box box-pink">
@@ -60,21 +62,18 @@
              }"></div>
 
         <div class="lesson-controls">
-          <div class="lesson-badge clickable-badge" @click="openModal">
-            <span aria-hidden="true">📂</span> {{ lessonBadge }}
-          </div>
+          <button type="button" class="lesson-badge clickable-badge" @click="openModal">
+            <UiIcon name="folder" /> {{ lessonBadge }}
+          </button>
           <button type="button" class="accent-badge" :class="{'accent-british': isBritish}"
                   :aria-label="accentLabel" :title="accentLabel" @click="toggleAccent">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                 stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M3 7h18l-4-4M21 17H3l4 4" />
-            </svg>
+            <UiIcon name="swap" />
             {{ isBritish ? '英式' : '美式' }}
           </button>
           <button class="auto-sound-badge"
                   :class="{'auto-sound-badge-active': autoPlayEnabled}"
                   @click="toggleAutoPlay">
-            <span aria-hidden="true">🔊</span> {{ autoPlayEnabled ? '关闭发音' : '自动发音' }}
+            <UiIcon name="sound" /> {{ autoPlayEnabled ? '关闭发音' : '自动发音' }}
           </button>
         </div>
         <div class="lesson-name-wrapper">
@@ -85,8 +84,10 @@
           </h2>
           <!-- Toast 通知弹窗（定位到章节标题位置） -->
           <Transition name="toast-pop">
-            <div class="toast-notification" v-if="toastVisible">
-              {{ toastMessage }}
+            <div class="toast-notification" v-if="toast" role="status">
+              <StatIcon v-if="toast.icon === 'book'" name="book" />
+              <UiIcon v-else :name="toast.icon" />
+              {{ toast.message }}
             </div>
           </Transition>
         </div>
@@ -106,8 +107,7 @@
 
           <!-- 发音按钮（不参与滑动动画） -->
           <button class="cute-btn btn-primary mt-15" :class="{'disabled-btn': isPlaying}" @click="playSpeech(currentWordData.word)">
-            <template v-if="isPlaying">🔊 正在发音...</template>
-            <template v-else>🔊 点我听发音</template>
+            <UiIcon name="sound" /> {{ isPlaying ? '正在发音...' : '点我听发音' }}
           </button>
 
           <!-- 开启自动显示时，按钮和释义框作为整体滑动 -->
@@ -118,27 +118,31 @@
                       :title="autoShowAnswerEnabled ? '关闭自动显示中文答案' : '开启自动显示中文答案'"
                       :aria-checked="autoShowAnswerEnabled" @click="toggleAutoAnswer">
                 <span class="auto-answer-badge">
-                  <span aria-hidden="true">{{ autoShowAnswerEnabled ? '🙈' : '👀' }}</span>
+                  <UiIcon :name="autoShowAnswerEnabled ? 'hide' : 'show'" />
                   {{ autoShowAnswerEnabled ? '隐藏' : '显示' }}
                 </span>
               </button>
               <div class="meaning-box" @click="toggleMeaning"
                    :class="{'revealed': isMeaningVisible, 'meaning-box-locked': autoShowAnswerEnabled}">
-                <span v-if="!isMeaningVisible" class="mystery-text">👆 点击这里，揭开中文秘密！</span>
+                <span v-if="!isMeaningVisible" class="mystery-text"><UiIcon name="tap" /> 点击这里，揭开中文秘密！</span>
                 <span v-else class="meaning-text">{{ currentWordData.cn }}</span>
               </div>
             </div>
           </Transition>
         </div>
         <div class="word-display empty-display" v-if="progressLoaded && !currentWordData">
-          <span class="empty-icon">🎈</span>
+          <UiIcon class="empty-icon" name="balloon" />
           <p>太棒啦！这节课没有新单词哦～快去下一关！</p>
         </div>
 
         <!-- 导航操作栏 -->
         <div class="actions-row">
-          <button v-if="!isFirstWordGlobal" class="cute-btn btn-action" @click="prevWord">⬅️ 上一个</button>
-          <button v-if="!isLastWordGlobal" class="cute-btn btn-action" @click="nextWord">下一个 ➡️</button>
+          <button v-if="!isFirstWordGlobal" type="button" class="cute-btn btn-action" aria-label="上一个" @click="prevWord">
+            <UiIcon name="prev" />
+          </button>
+          <button v-if="!isLastWordGlobal" type="button" class="cute-btn btn-action" aria-label="下一个" @click="nextWord">
+            <UiIcon name="next" />
+          </button>
         </div>
       </div>
       
@@ -146,7 +150,7 @@
 
     <!-- 课文词汇小跟班 -->
     <section class="list-section" v-if="progressLoaded">
-      <h2 class="section-title">🎒 本课的单词小伙伴</h2>
+      <h2 class="section-title"><UiIcon name="backpack" /> 本课的单词小伙伴</h2>
       <div class="list-scroll-container" ref="wordListContainer">
         <div class="word-list-box card-shadow" v-for="(item, idx) in validWordList" :key="idx" 
              :class="{'active-word': idx === currentWordIdx}"
@@ -155,7 +159,9 @@
             <p class="list-word">{{ item.word }}</p>
             <p class="list-phonetics">{{ getPhonetic(item) }}</p>
           </div>
-          <div class="play-icon" @click.stop="playSpeech(item.word)">🎵</div>
+          <button type="button" class="play-icon" :aria-label="'试听 ' + item.word" @click.stop="playSpeech(item.word)">
+            <UiIcon name="music" />
+          </button>
         </div>
       </div>
     </section>
@@ -164,41 +170,49 @@
       <div class="modal-content card-shadow">
         
         <!-- 一键置顶悬浮按钮 -->
-        <button class="cute-btn btn-secondary fab-top-btn" @click="scrollModalToTop">⇧</button>
+        <button type="button" class="cute-btn btn-secondary fab-top-btn" aria-label="置顶" @click="scrollModalToTop">
+          <UiIcon name="up" />
+        </button>
 
         <div class="modal-header">
-          <h3>🎊 挑选你想学的课程吧 🎊</h3>
-          <button class="cute-btn btn-danger close-btn" @click="showModal = false">✖</button>
+          <h3><UiIcon name="celebrate" /> 挑选你想学的课程吧 <UiIcon name="celebrate" /></h3>
+          <button type="button" class="cute-btn btn-danger close-btn" aria-label="关闭课程列表" @click="showModal = false">
+            <UiIcon name="close" />
+          </button>
         </div>
         <div class="modal-list">
           <div v-for="(lessonItem, index) in currentData" :key="index" 
                class="modal-item"
                :class="{'active-lesson': index === currentLessonIdx}"
                @click="selectLesson(index)">
-             <span class="level-icon">⭐</span>
+             <UiIcon class="level-icon" name="star" />
              <span class="level-name">{{ getLessonLabel(index) }} ({{ lessonItem.words.length }} 词)</span>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- 玩法说明浮层 -->
+    <!-- 教材选择浮层 -->
     <div class="modal-overlay" v-if="showTextbookModal" @click.self="showTextbookModal = false" @touchmove.stop @touchstart.stop>
       <div class="modal-content card-shadow">
         
         <!-- 一键置顶悬浮按钮 -->
-        <button class="cute-btn btn-secondary fab-top-btn" @click="scrollModalToTop">⇧</button>
+        <button type="button" class="cute-btn btn-secondary fab-top-btn" aria-label="置顶" @click="scrollModalToTop">
+          <UiIcon name="up" />
+        </button>
 
         <div class="modal-header">
-          <h3>📚 挑选你想学的教材吧 📚</h3>
-          <button class="cute-btn btn-danger close-btn" @click="showTextbookModal = false">✖</button>
+          <h3><StatIcon name="books" /> 挑选你想学的教材吧 <StatIcon name="books" /></h3>
+          <button type="button" class="cute-btn btn-danger close-btn" aria-label="关闭教材列表" @click="showTextbookModal = false">
+            <UiIcon name="close" />
+          </button>
         </div>
         <div class="modal-list">
           <div v-for="tb in textbooks" :key="tb.id" 
                class="modal-item"
                :class="{'active-lesson': tb.id === currentTextbookId}"
                @click="selectTextbook(tb.id)">
-             <span class="level-icon">📖</span>
+             <StatIcon class="level-icon" name="book" />
              <span class="level-name">{{ tb.name }} ({{ getCourseSummary(tb.data) }})</span>
           </div>
         </div>
@@ -209,13 +223,15 @@
     <div class="modal-overlay" v-if="showHelpModal" @click.self="showHelpModal = false" @touchmove.stop @touchstart.stop>
       <div class="modal-content card-shadow help-modal">
         <div class="modal-header">
-          <h3>💡 应用使用说明</h3>
-          <button class="cute-btn btn-danger close-btn" @click="showHelpModal = false">✖</button>
+          <h3><UiIcon name="bulb" /> 应用使用说明</h3>
+          <button type="button" class="cute-btn btn-danger close-btn" aria-label="关闭使用说明" @click="showHelpModal = false">
+            <UiIcon name="close" />
+          </button>
         </div>
         <div class="modal-list help-content">
           
           <div class="help-item">
-            <h4>👉 快速切换单词</h4>
+            <h4><UiIcon name="point" /> 快速切换单词</h4>
             <div class="help-visual">
               <div class="demo-card">
                 <div class="demo-tap-left">点击<br>上一个</div>
@@ -241,30 +257,30 @@
 
           <div class="help-item">
             <div class="demo-btn-wrap">
-              <span class="lesson-badge demo-static-badge" style="transform: rotate(-3deg) !important;">📂 第 X 课</span>
+              <span class="lesson-badge demo-static-badge" style="transform: rotate(-3deg) !important;"><UiIcon name="folder" /> 第 X 课</span>
             </div>
             <p class="help-desc">想要挑战其他课程？点击此标签即可打开课程列表，自由选择你要学习的内容。</p>
           </div>
 
           <div class="help-item">
             <div class="demo-btn-wrap">
-              <span class="accent-badge demo-static-badge" :class="{ 'accent-british': isBritish }">⇄ {{ isBritish ? '英式' : '美式' }}</span>
+              <span class="accent-badge demo-static-badge" :class="{ 'accent-british': isBritish }"><UiIcon name="swap" /> {{ isBritish ? '英式' : '美式' }}</span>
             </div>
             <p class="help-desc">点击卡片顶部中间的按钮，在<strong>美式和英式</strong>之间切换。音标、朗读和听写都会跟着变。</p>
           </div>
 
           <div class="help-item">
             <div class="demo-btn-wrap">
-              <span class="auto-sound-badge demo-static-badge">🔊 自动发音</span>
+              <span class="auto-sound-badge demo-static-badge"><UiIcon name="sound" /> 自动发音</span>
             </div>
             <p class="help-desc">开启后，每次切换单词都会自动朗读。</p>
           </div>
 
           <div class="help-item">
             <div class="demo-btn-wrap">
-              <span class="auto-answer-badge"><span aria-hidden="true">👀</span> 显示</span>
+              <span class="auto-answer-badge"><UiIcon name="show" /> 显示</span>
             </div>
-            <p class="help-desc">点中文框右上角的「👀 显示」，每个单词都会<strong>自动显示答案</strong>。点「🙈 隐藏」就能关闭，听写时也能随时切换。只想看当前词的答案？点一下虚线框，再点一下或切词就会收起。</p>
+            <p class="help-desc">点中文框右上角的「<UiIcon name="show" /> 显示」，每个单词都会<strong>自动显示答案</strong>。点「<UiIcon name="hide" /> 隐藏」就能关闭，听写时也能随时切换。只想看当前词的答案？点一下虚线框，再点一下或切词就会收起。</p>
           </div>
 
           <div class="help-item">
@@ -278,7 +294,7 @@
           </div>
 
           <div class="help-item">
-            <h4>⚙️ 设置</h4>
+            <h4><UiIcon name="settings" /> 设置</h4>
             <p class="help-desc">点署名右侧的齿轮，可以换背景、选口音，也能设置是否自动发音、自动显示答案。确认「清除缓存」后会停止听写和播放，学习进度和偏好都会保留。</p>
           </div>
 
@@ -314,6 +330,7 @@ import { useBackground } from './backgrounds.js'
 import './backgrounds.css'
 import SettingsPage from './SettingsPage.vue'
 import StatIcon from './StatIcon.vue'
+import UiIcon from './UiIcon.vue'
 
 const textbooks = [
   { id: '1Ans', name: '一年级上册(新启航)', type: 'primary', data: ns1A },
@@ -351,16 +368,14 @@ let dictationTimer = null
 let isReadyForAutoPlay = false
 
 // Toast 通知系统
-const toastMessage = ref('')
-const toastVisible = ref(false)
+const toast = ref(null)
 let toastTimer = null
 
-const showToast = (msg, duration = 1800) => {
-  toastMessage.value = msg
-  toastVisible.value = true
+const showToast = (icon, message, duration = 1800) => {
+  toast.value = { icon, message }
   if (toastTimer) clearTimeout(toastTimer)
   toastTimer = setTimeout(() => {
-    toastVisible.value = false
+    toast.value = null
   }, duration)
 }
 
@@ -697,7 +712,7 @@ const executeNext = () => {
     currentLessonIdx.value++
     currentWordIdx.value = 0
     // 跨课时切换时显示 toast
-    showToast(`📂 ${getLessonLabel(currentLessonIdx.value)}`)
+    showToast('folder', getLessonLabel(currentLessonIdx.value))
   }
 }
 
@@ -711,14 +726,14 @@ const executePrev = () => {
     const prevWordsLength = currentData.value[currentLessonIdx.value].words.length
     currentWordIdx.value = prevWordsLength > 0 ? prevWordsLength - 1 : 0
     // 跨课时切换时显示 toast
-    showToast(`📂 ${getLessonLabel(currentLessonIdx.value)}`)
+    showToast('folder', getLessonLabel(currentLessonIdx.value))
   }
 }
 
 const nextWord = () => {
   if (isDictating.value) toggleDictation()
   if (isLastWordGlobal.value) {
-    showToast('🎉 已经是最后一个单词啦！')
+    showToast('celebrate', '已经是最后一个单词啦！')
     return
   }
   executeNext()
@@ -726,7 +741,7 @@ const nextWord = () => {
 const prevWord = () => {
   if (isDictating.value) toggleDictation()
   if (isFirstWordGlobal.value) {
-    showToast('📖 已经是第一个单词啦！')
+    showToast('book', '已经是第一个单词啦！')
     return
   }
   executePrev()
@@ -882,6 +897,7 @@ html, body {
   box-shadow: 1px 1px 0 #3d405b;
 }
 .author-text {
+  gap: 4px;
   padding: 0 6px;
   font-size: 12px;
   font-weight: 900;
@@ -1009,10 +1025,16 @@ html, body {
   justify-content: center;
   height: 100%;
 }
+.dictation-btn.btn-danger-active { padding-inline: 8px; white-space: nowrap; }
+.dictation-btn.btn-danger-active svg { font-size: 20px; }
 .btn-action {
-  background-color: #a29bfe; color: #fff; text-shadow: 1px 1px 0px #6c5ce7;
+  display: grid;
+  place-items: center;
+  padding-block: 7px;
+  background-color: #a29bfe;
   box-shadow: 0 5px 0 #3d405b;
 }
+.btn-action svg { width: 48px; height: 32px; }
 .disabled-btn {
   background-color: #b2bec3 !important;
   box-shadow: 0 5px 0 #636e72 !important;
@@ -1043,7 +1065,7 @@ html, body {
 }
 .lesson-controls > * { pointer-events: auto; }
 @media (max-width: 359px) {
-  .lesson-controls span[aria-hidden] { display: none; }
+  .lesson-controls .lesson-badge svg, .lesson-controls .auto-sound-badge svg { display: none; }
 }
 .lesson-badge, .accent-badge, .auto-sound-badge {
   font: 900 clamp(14px, 4.15vw, 18px)/1.3 'Microsoft YaHei', sans-serif;
@@ -1079,7 +1101,8 @@ html, body {
   color: #3d405b;
   box-shadow: 0 4px 0 #3d405b;
 }
-.accent-badge svg { width: 1.15em; height: 1.15em; }
+.lesson-badge svg, .accent-badge svg, .auto-sound-badge svg, .auto-answer-badge svg,
+.btn-primary svg, .mystery-text svg, .level-icon, .toast-notification svg { font-size: 1.15em; }
 .accent-british { background-color: #FFD6A7; }
 .accent-badge:active {
   transform: translateY(4px);
@@ -1147,7 +1170,10 @@ html, body {
   white-space: normal;
   word-break: break-word;
 }
-.mt-15 { margin-top: 25px; width: 80%; font-size: 18px!important; position: relative; z-index: 10; }
+.mt-15 {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  margin-top: 25px; width: 80%; font-size: 18px; position: relative; z-index: 10;
+}
 
 .meaning-panel {
   width: 100%;
@@ -1171,7 +1197,9 @@ html, body {
 }
 .auto-answer-switch:focus-visible { outline: 3px solid #0984e3; outline-offset: 3px; }
 .auto-answer-badge {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   padding: 4px 10px;
   font: 900 15px/1.3 'Microsoft YaHei', sans-serif;
   border: 3px solid #3d405b;
@@ -1203,7 +1231,7 @@ html, body {
 .meaning-box-locked:active {
   transform: none;
 }
-.mystery-text { font-weight: 900; color: #636e72; font-size: 16px; }
+.mystery-text { font-weight: 900; color: #636e72; font-size: min(16px, 6.5cqi); }
 .meaning-text {
   font-size: 26px; font-size: min(26px, 8cqi); line-height: 1.2;
   font-weight: 900; color: #d35400; overflow-wrap: anywhere;
@@ -1306,7 +1334,12 @@ html, body {
 .list-word { font-weight: 900; font-size: 22px; color: #2d3436; margin: 0 0 5px; }
 .word-list-left { min-width: 0; overflow-wrap: anywhere; }
 .list-phonetics { color: #636e72; font-size: 15px; font-weight: bold; margin: 0; }
-.play-icon { font-size: 32px; filter: drop-shadow(2px 2px 0px rgba(0,0,0,0.2)); transition: 0.1s;}
+.play-icon {
+  display: grid; place-items: center; flex: none;
+  width: 44px; height: 44px; padding: 0; border: 0;
+  background: none; cursor: pointer; font-size: 32px;
+  filter: drop-shadow(2px 2px 0px rgba(0,0,0,0.2)); transition: 0.1s;
+}
 .play-icon:active { transform: scale(0.8); }
 
 /* === 选课巨星登场 === */
@@ -1330,7 +1363,7 @@ html, body {
   right: 20px;
   width: 50px;
   height: 50px;
-  color: white;
+  color: #3d405b;
   border-radius: 50%;
   padding: 0;
   display: flex;
@@ -1345,8 +1378,14 @@ html, body {
   padding: 20px; border-bottom: 4px solid #3d405b;
   background: #81ecec;
 }
+.modal-header h2, .modal-header h3, .section-title, .help-item h4 {
+  display: flex; align-items: center; gap: 6px;
+}
 .modal-header h3 { margin: 0; font-weight: 900; color: #3d405b; font-size: 18px; }
-.close-btn { flex: none; padding: 5px 15px; font-size: 22px; margin-left: 10px; }
+.close-btn {
+  display: grid; place-items: center; flex: none; min-height: 44px;
+  padding: 5px 15px; font-size: 22px; margin-left: 10px;
+}
 @media (max-width: 374px) {
   .modal-header { padding-inline: 10px; }
   .modal-header h3 { font-size: min(16px, 4.8vw); }
@@ -1383,10 +1422,10 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
+  font-size: 22px;
   z-index: 50;
   background-color: #74b9ff;
-  color: #fff;
+  color: #3d405b;
   box-shadow: 2px 2px 0 #3d405b;
   border-width: 3px;
 }
@@ -1500,6 +1539,9 @@ html, body {
 
 /* === Toast 通知弹窗 === */
 .toast-notification {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   position: absolute;
   top: 50%;
   left: 50%;
@@ -1508,7 +1550,7 @@ html, body {
   color: #fff;
   font-weight: 900;
   font-size: 16px;
-  padding: 12px 28px;
+  padding: 12px clamp(12px, 8cqi, 28px);
   border-radius: 14px;
   border: 4px solid #2d3436;
   box-shadow: 0 6px 0 #2d3436;
