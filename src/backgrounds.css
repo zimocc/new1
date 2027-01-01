@@ -1,0 +1,49 @@
+/* 学习页和设置页预览共用原稿；预览只截取最有辨识度的一段。 */
+[data-background="notebook"] {
+  --study-image: url('./assets/backgrounds/01-blue-notebook.svg');
+  --study-wide: url('./assets/backgrounds/01-blue-notebook-wide.svg');
+  --study-tint: #f2f7ff;
+  --preview-crop: 0%;
+}
+
+[data-background="sky"] {
+  --study-image: url('./assets/backgrounds/02-sky-paper-planes.svg');
+  --study-wide: url('./assets/backgrounds/02-sky-paper-planes-wide.svg');
+  --study-tint: #eff7ff;
+  --preview-crop: 13%;
+}
+
+[data-background="confetti"] {
+  --study-image: url('./assets/backgrounds/03-cream-confetti.svg');
+  --study-wide: url('./assets/backgrounds/03-cream-confetti-wide.svg');
+  --study-tint: #fff7e9;
+  --preview-crop: 0%;
+}
+
+[data-background="garden"] {
+  --study-image: url('./assets/backgrounds/04-mint-garden.svg');
+  --study-wide: url('./assets/backgrounds/04-mint-garden-wide.svg');
+  --study-tint: #ecfaf3;
+  --preview-crop: 100%;
+}
+
+html {
+  background-color: var(--study-tint);
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--study-wide) center / 100% 100% no-repeat;
+}
+
+/* 接近 390 × 844 的竖屏直接用原稿，其余视口由自适应版分别定位装饰。 */
+@media (max-width: 479px) and (min-aspect-ratio: 9/20) and (max-aspect-ratio: 390/844) {
+  body::before {
+    background-image: var(--study-image);
+    background-size: cover;
+  }
+}

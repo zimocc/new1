@@ -278,15 +278,19 @@
 
           <div class="help-item">
             <h4>⚙️ 设置</h4>
-            <p class="help-desc">点署名右侧的齿轮，可查看本机缓存的发音。确认「清除缓存」后会停止听写和播放，学习进度和偏好都会保留。</p>
+            <p class="help-desc">点署名右侧的齿轮，可以换背景、选口音，也能设置是否自动发音、自动显示答案。确认「清除缓存」后会停止听写和播放，学习进度和偏好都会保留。</p>
           </div>
 
         </div>
       </div>
     </div>
 
-    <SettingsPage v-if="showSettings" :get-cache-info="speechPlayer.getCacheInfo"
+    <SettingsPage v-if="showSettings" v-model:background="background"
+                  :accent="accent" :auto-play="autoPlayEnabled" :auto-answer="autoShowAnswerEnabled"
+                  :is-dictating="isDictating" :get-cache-info="speechPlayer.getCacheInfo"
                   :clear-cache="clearSpeechCache" :is-playing="isPlaying"
+                  @toggle-accent="toggleAccent" @toggle-auto-play="toggleAutoPlay"
+                  @toggle-auto-answer="toggleAutoAnswer"
                   @close="showSettings = false" />
   </div>
 </template>
@@ -304,6 +308,9 @@ import { data as ns2A } from './data/2Ans.js'
 import { data as ns2B } from './data/2Bns.js'
 import { getBritishPhonetic } from './data/britishPhonetics.js'
 import { createSpeechPlayer, normalizeAccent } from './speech.js'
+import { readPreference, savePreference } from './preferences.js'
+import { useBackground } from './backgrounds.js'
+import './backgrounds.css'
 import SettingsPage from './SettingsPage.vue'
 
 const textbooks = [
@@ -330,6 +337,7 @@ const showModal = ref(false)
 const showTextbookModal = ref(false)
 const showHelpModal = ref(false)
 const showSettings = ref(false)
+const background = useBackground()
 const isDictating = ref(false)
 const autoPlayEnabled = ref(false)
 const autoShowAnswerEnabled = ref(false)
@@ -399,8 +407,8 @@ onUnmounted(() => {
 const loadProgress = () => {
   enableWordSlide.value = false
   const tbId = currentTextbookId.value
-  const savedLesson = localStorage.getItem(`${tbId}_progress_lesson`)
-  const savedWord = localStorage.getItem(`${tbId}_progress_word`)
+  const savedLesson = readPreference(`${tbId}_progress_lesson`)
+  const savedWord = readPreference(`${tbId}_progress_word`)
   
   if (savedLesson !== null) {
     currentLessonIdx.value = parseInt(savedLesson, 10)
@@ -426,15 +434,15 @@ const loadProgress = () => {
 // 从 LocalStorage 加载数据
 onMounted(async () => {
   progressLoaded.value = false
-  const savedTb = localStorage.getItem('current_textbook')
+  const savedTb = readPreference('current_textbook')
   if (savedTb && textbooks.find(t => t.id === savedTb)) {
     currentTextbookId.value = savedTb
   }
 
-  const savedAutoPlay = localStorage.getItem('auto_play_enabled')
-  autoShowAnswerEnabled.value = localStorage.getItem('auto_show_answer_enabled') === 'true'
-  const savedHelpShown = localStorage.getItem('help_shown')
-  accent.value = normalizeAccent(localStorage.getItem('pronunciation_accent'))
+  const savedAutoPlay = readPreference('auto_play_enabled')
+  autoShowAnswerEnabled.value = readPreference('auto_show_answer_enabled') === 'true'
+  const savedHelpShown = readPreference('help_shown')
+  accent.value = normalizeAccent(readPreference('pronunciation_accent'))
 
   loadProgress()
   progressLoaded.value = true
@@ -451,7 +459,7 @@ onMounted(async () => {
 })
 
 watch(currentTextbookId, (newId) => {
-  localStorage.setItem('current_textbook', newId)
+  savePreference('current_textbook', newId)
   progressLoaded.value = false
   loadProgress()
   progressLoaded.value = true
@@ -462,20 +470,20 @@ watch(currentTextbookId, (newId) => {
 // 监听进度变化并保存 LocalStorage
 watch([currentLessonIdx, currentWordIdx], () => {
   const tbId = currentTextbookId.value
-  localStorage.setItem(`${tbId}_progress_lesson`, currentLessonIdx.value)
-  localStorage.setItem(`${tbId}_progress_word`, currentWordIdx.value)
+  savePreference(`${tbId}_progress_lesson`, currentLessonIdx.value)
+  savePreference(`${tbId}_progress_word`, currentWordIdx.value)
   showMeaning.value = false // 手动揭开的答案只对当前词有效
   // 只在开启自动显示且实际切词时更换节点，点击开关本身保留焦点。
   if (enableWordSlide.value && autoShowAnswerEnabled.value) meaningSlideKey.value++
 })
 
 watch(autoPlayEnabled, (enabled) => {
-  localStorage.setItem('auto_play_enabled', enabled)
+  savePreference('auto_play_enabled', enabled)
 })
 
 watch(showHelpModal, (visible) => {
   if (!visible) {
-    localStorage.setItem('help_shown', 'true')
+    savePreference('help_shown', 'true')
   }
 })
 
@@ -633,7 +641,7 @@ const playSpeech = (text, forceOverride = false) => speechPlayer.play(text, acce
 
 const toggleAccent = () => {
   accent.value = isBritish.value ? 'us' : 'uk'
-  localStorage.setItem('pronunciation_accent', accent.value)
+  savePreference('pronunciation_accent', accent.value)
 
   if (isDictating.value) {
     startDictation()
@@ -647,7 +655,7 @@ const toggleAccent = () => {
 const toggleAutoAnswer = () => {
   autoShowAnswerEnabled.value = !autoShowAnswerEnabled.value
   showMeaning.value = false
-  localStorage.setItem('auto_show_answer_enabled', autoShowAnswerEnabled.value)
+  savePreference('auto_show_answer_enabled', autoShowAnswerEnabled.value)
 }
 
 const toggleMeaning = () => {
@@ -836,25 +844,6 @@ html, body {
   font-family: 'Microsoft YaHei', sans-serif;
   color: #2c3e50; 
   -webkit-tap-highlight-color: transparent;
-}
-
-/* 晴空纸飞机：独立背景层随视口固定，避免移动端对 background-attachment 的限制。 */
-html { background-color: #fff6e7; }
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: url('./assets/backgrounds/02-sky-paper-planes-wide.svg') center / 100% 100% no-repeat;
-}
-
-/* 接近 390 × 844 的竖屏直接使用原稿，其余视口让插画各部分贴边等比缩放。 */
-@media (max-width: 479px) and (min-aspect-ratio: 9/20) and (max-aspect-ratio: 390/844) {
-  body::before {
-    background-image: url('./assets/backgrounds/02-sky-paper-planes.svg');
-    background-size: cover;
-  }
 }
 
 * { box-sizing: border-box; }
